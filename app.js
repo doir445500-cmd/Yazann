@@ -35,38 +35,49 @@ const ICONS = {
 };
 
 const WEEK_SPLITS = [
-  { key: "sat", dow: 6, label: "السبت", title: "اليوم 1 — صدر وترايسبس", exercises: [
-    { id: "chest-press", name: "Chest Press Machine .1", machine: "Chest Press / Cable Machine", sets: "12 x 2", img: makeGymArtwork("Chest Press", "جهاز ضغط الصدر", "#38bdf8", ICONS.press) },
-    { id: "lat-pulldown", name: "Lat Pulldown .2", machine: "Lat Pulldown / Row Machine", sets: "12 x 2", img: makeGymArtwork("Lat Pulldown", "سحب علوي للظهر", "#18b6b0", ICONS.pull) },
-    { id: "lateral-raise", name: "Lateral Raise .3", machine: "Shoulder Press / Pec Deck", sets: "15 x 2", img: makeGymArtwork("Lateral Raise", "رفرفة جانبية للأكتاف", "#a78bfa", ICONS.raise) },
-    { id: "leg-curl", name: "Seated Leg Curl .4", machine: "Leg Press / Leg Curl Machine", sets: "12 x 2", img: makeGymArtwork("Leg Curl", "أرجل خلفية جالس", "#fbbf24", ICONS.leg) }
+  { key: "sun", dow: 0, label: "الأحد", title: "الأحد — صدر وترايسبس", exercises: [
+    { id: "chest-press-machine", name: "Chest Press Machine", machine: "جهاز ضغط الصدر", sets: "3 × 10", img: makeGymArtwork("Chest Press", "صدر وترايسبس", "#38bdf8", ICONS.press) },
+    { id: "incline-dumbbell-press", name: "Incline Dumbbell Press", machine: "دمبل صدر علوي", sets: "3 × 10", img: makeGymArtwork("Incline Press", "صدر علوي بالدمبل", "#18b6b0", ICONS.press) },
+    { id: "pec-deck-fly", name: "Pec Deck Fly", machine: "جهاز الفراشة للصدر", sets: "3 × 12", img: makeGymArtwork("Pec Deck Fly", "تجميع صدر", "#a78bfa", ICONS.raise) },
+    { id: "triceps-cable-pushdown", name: "Triceps Cable Pushdown", machine: "كيبل ترايسبس", sets: "3 × 12", img: makeGymArtwork("Cable Pushdown", "ترايسبس بالكيبل", "#34d399", ICONS.pull) },
+    { id: "overhead-dumbbell-extension", name: "Overhead Dumbbell Extension", machine: "ترايسبس خلف الرأس", sets: "2 × 12", img: makeGymArtwork("Overhead Ext", "ترايسبس بالدمبل", "#fbbf24", ICONS.curl) }
   ]},
-  { key: "sun", dow: 0, label: "الأحد", title: "اليوم 2 — ظهر وبايسبس", exercises: [
-    { id: "cable-row", name: "Seated Cable Row .1", machine: "Row Machine", sets: "12 x 3", img: makeGymArtwork("Cable Row", "تجديف أرضي للظهر", "#38bdf8", ICONS.row) },
-    { id: "bicep-curl", name: "EZ Curl .2", machine: "Cable / Dumbbell", sets: "12 x 3", img: makeGymArtwork("EZ Curl", "تمرين بايسبس", "#34d399", ICONS.curl) }
+  { key: "mon", dow: 1, label: "الاثنين", title: "الاثنين — ظهر وبايسبس", exercises: [
+    { id: "lat-pulldown", name: "Lat Pulldown", machine: "سحب علوي للظهر", sets: "3 × 10", img: makeGymArtwork("Lat Pulldown", "سحب علوي", "#38bdf8", ICONS.pull) },
+    { id: "seated-cable-row", name: "Seated Cable Row", machine: "تجديف أرضي للظهر", sets: "3 × 10", img: makeGymArtwork("Cable Row", "تجديف أرضي", "#18b6b0", ICONS.row) },
+    { id: "chest-supported-row", name: "Chest Supported Row", machine: "تجديف مسنود الصدر", sets: "3 × 12", img: makeGymArtwork("Supported Row", "تجديف مسنود", "#a78bfa", ICONS.row) },
+    { id: "dumbbell-biceps-curl", name: "Dumbbell Biceps Curl", machine: "بايسبس بالدمبل", sets: "3 × 12", img: makeGymArtwork("Biceps Curl", "بايسبس دمبل", "#34d399", ICONS.curl) },
+    { id: "preacher-curl", name: "Preacher Curl", machine: "بايسبس سكوت", sets: "2 × 12", img: makeGymArtwork("Preacher Curl", "بايسبس سكوت", "#fbbf24", ICONS.curl) }
   ]},
-  { key: "mon", dow: 1, label: "الاثنين", title: "اليوم 3 — أرجل وأكتاف", exercises: [
-    { id: "leg-press", name: "Leg Press .1", machine: "Leg Press Machine", sets: "12 x 3", img: makeGymArtwork("Leg Press", "دفش الأرجل", "#fbbf24", ICONS.leg) },
-    { id: "shoulder-press", name: "Shoulder Press .2", machine: "Shoulder Press", sets: "10 x 3", img: makeGymArtwork("Shoulder Press", "ضغط أكتاف", "#a78bfa", ICONS.press) }
+  { key: "tue", dow: 2, label: "الثلاثاء", title: "الثلاثاء — أكتاف وأرجل", exercises: [
+    { id: "shoulder-press-machine", name: "Shoulder Press Machine", machine: "جهاز ضغط الأكتاف", sets: "3 × 10", img: makeGymArtwork("Shoulder Press", "ضغط أكتاف", "#38bdf8", ICONS.press) },
+    { id: "dumbbell-lateral-raise", name: "Dumbbell Lateral Raise", machine: "رفرفة جانبية للكتف", sets: "3 × 12", img: makeGymArtwork("Lateral Raise", "رفرفة جانبية", "#18b6b0", ICONS.raise) },
+    { id: "leg-press", name: "Leg Press", machine: "جهاز دفش الأرجل", sets: "3 × 12", img: makeGymArtwork("Leg Press", "دفش أرجل", "#fbbf24", ICONS.leg) },
+    { id: "seated-leg-curl", name: "Seated Leg Curl", machine: "أرجل خلفية جالس", sets: "3 × 12", img: makeGymArtwork("Leg Curl", "أرجل خلفية", "#a78bfa", ICONS.leg) },
+    { id: "calf-raise", name: "Calf Raise", machine: "بطات الأرجل", sets: "3 × 15", img: makeGymArtwork("Calf Raise", "تمرين البطات", "#34d399", ICONS.walk) }
   ]},
-  { key: "tue", dow: 2, label: "الثلاثاء", title: "اليوم 4 — كارديو وبطن", exercises: [
-    { id: "bike", name: "Stationary Bike .1", machine: "Stationary Bike", sets: "min easy 10", img: makeGymArtwork("Stationary Bike", "دراجة ثابتة", "#18b6b0", ICONS.bike) },
-    { id: "crunch", name: "Cable Crunch .2", machine: "Cable Machine", sets: "15 x 3", img: makeGymArtwork("Cable Crunch", "بطن بالكيبل", "#38bdf8", ICONS.pull) }
+  { key: "wed", dow: 3, label: "الأربعاء", title: "الأربعاء — صدر وظهر", exercises: [
+    { id: "incline-chest-press", name: "Incline Chest Press", machine: "صدر علوي جهاز", sets: "3 × 10", img: makeGymArtwork("Incline Press", "صدر علوي", "#38bdf8", ICONS.press) },
+    { id: "cable-fly", name: "Cable Fly", machine: "تجميع كيبل للصدر", sets: "3 × 12", img: makeGymArtwork("Cable Fly", "تجميع كيبل", "#18b6b0", ICONS.raise) },
+    { id: "close-grip-lat-pulldown", name: "Close Grip Lat Pulldown", machine: "سحب علوي قبضة ضيقة", sets: "3 × 10", img: makeGymArtwork("Close Lat Pull", "سحب ضيق", "#a78bfa", ICONS.pull) },
+    { id: "single-arm-dumbbell-row", name: "Single Arm Dumbbell Row", machine: "تجديف ذراع واحدة", sets: "3 × 10", img: makeGymArtwork("Single Arm Row", "تجديف دمبل", "#fbbf24", ICONS.row) }
   ]},
-  { key: "wed", dow: 3, label: "الأربعاء", title: "اليوم 5 — جسم علوي وأرجل وبطن", exercises: [
-    { id: "incline-press", name: "Incline Chest Press .1", machine: "Chest Press / Cable Machine", sets: "10 x 3", img: makeGymArtwork("Incline Press", "صدر علوي مائل", "#38bdf8", ICONS.press) },
-    { id: "bike-wed", name: "Stationary Bike .2", machine: "Stationary Bike", sets: "min easy 10", img: makeGymArtwork("Stationary Bike", "كارديو خفيف", "#18b6b0", ICONS.bike) }
-  ]},
-  { key: "thu", dow: 4, label: "الخميس", title: "اليوم 6 — متابعة وتحمل", exercises: [
-    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeGymArtwork("Incline Walk", "مشي مائل على السير", "#38bdf8", ICONS.walk) },
-    { id: "seated-row-thu", name: "Machine Row .2", machine: "Row Machine", sets: "12 x 3", img: makeGymArtwork("Machine Row", "تجديف جهاز للظهر", "#18b6b0", ICONS.row) },
-    { id: "plank-thu", name: "Cable Crunch .3", machine: "Cable Machine", sets: "15 x 3", img: makeGymArtwork("Core Crunch", "بطن وتحمل", "#a78bfa", ICONS.pull) }
-  ]},
-  { key: "fri", dow: 5, label: "الجمعة", title: "اليوم 7 — استشفاء وساونا", exercises: [
-    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeGymArtwork("Sauna & Recovery", "استشفاء وساونا", "#94a3b8", ICONS.walk) },
-    { id: "light-bike-fri", name: "Easy Bike .2", machine: "Stationary Bike", sets: "10 min easy", img: makeGymArtwork("Easy Bike", "إطالة ودراجة خفيفة", "#18b6b0", ICONS.bike) }
+  { key: "thu", dow: 4, label: "الخميس", title: "الخميس — أكتاف وذراع وأرجل وبطن", exercises: [
+    { id: "reverse-pec-deck", name: "Reverse Pec Deck", machine: "كتف خلفي جهاز", sets: "3 × 12", img: makeGymArtwork("Reverse Pec Deck", "كتف خلفي", "#38bdf8", ICONS.raise) },
+    { id: "cable-biceps-curl", name: "Cable Biceps Curl", machine: "بايسبس كيبل", sets: "3 × 12", img: makeGymArtwork("Cable Curl", "بايسبس كيبل", "#18b6b0", ICONS.curl) },
+    { id: "rope-triceps-extension", name: "Rope Triceps Extension", machine: "ترايسبس بالحبل", sets: "3 × 12", img: makeGymArtwork("Rope Extension", "ترايسبس حبل", "#a78bfa", ICONS.pull) },
+    { id: "leg-extension", name: "Leg Extension", machine: "أرجل أمامية جهاز", sets: "3 × 12", img: makeGymArtwork("Leg Extension", "أرجل أمامية", "#fbbf24", ICONS.leg) },
+    { id: "abdominal-crunch-machine", name: "Abdominal Crunch Machine", machine: "جهاز البطن", sets: "3 × 15", img: makeGymArtwork("Ab Crunch", "بطن جهاز", "#34d399", ICONS.pull) },
+    { id: "captains-chair-knee-raise", name: "Captain's Chair Knee Raise", machine: "رفع الركبة للبطن", sets: "3 × 12", img: makeGymArtwork("Knee Raise", "رفع الركبة", "#38bdf8", ICONS.walk) }
   ]}
 ];
+
+function getRestDayMessage(dateStr) {
+  const dow = new Date(dateStr + "T12:00:00").getDay();
+  if (dow === 5) return "الجمعة يوم راحة واستشفاء — بدون تمارين، ركّز على الأكل والبروتين والكارب والكرياتين.";
+  if (dow === 6) return "السبت يوم راحة — بدون تمارين، ركّز على الأكل والبروتين والكارب والكرياتين.";
+  return "";
+}
 
 function isoDate(d) {
   const y = d.getFullYear();
@@ -123,7 +134,7 @@ state.savedDaySnapshots = state.savedDaySnapshots || {};
 
 let currentDate = isoDate(new Date());
 let currentTab = "today";
-let selectedSplitKey = getSplitByDate(currentDate).key;
+let selectedSplitKey = (getSplitByDate(currentDate) || WEEK_SPLITS[0]).key;
 let viewMonth = currentDate.slice(0, 7);
 
 function ensureDay(dateStr) {
@@ -146,7 +157,7 @@ function ensureDay(dateStr) {
 
 function getSplitByDate(dateStr) {
   const dow = new Date(dateStr + "T12:00:00").getDay();
-  return WEEK_SPLITS.find(s => s.dow === dow) || WEEK_SPLITS[0];
+  return WEEK_SPLITS.find(s => s.dow === dow) || null;
 }
 
 function getSplitExercises(splitKey) {
@@ -215,6 +226,10 @@ function renderMacrosOnly(dayObj) {
 
 function renderExerciseCards(containerId, splitObj, dayObj) {
   const box = document.getElementById(containerId);
+  if (!splitObj) {
+    box.innerHTML = `<div class="exercise-card"><div class="exercise-title">يوم راحة</div><div class="exercise-sub">${escapeHtmlText(getRestDayMessage(currentDate))}</div></div>`;
+    return;
+  }
   const items = getSplitExercises(splitObj.key);
   box.innerHTML = "";
   if (!items.length) {
@@ -239,7 +254,7 @@ function renderExerciseCards(containerId, splitObj, dayObj) {
       <div class="exercise-inputs">
         <label class="mini-field">
           <span>الجولات</span>
-          <input type="text" value="${escapeAttr(ex.sets)}" readonly />
+          <input type="text" value="${escapeAttr(ex.sets)}" dir="ltr" readonly />
         </label>
         <label class="mini-field">
           <span>الوزن (kg)</span>
@@ -461,7 +476,7 @@ function buildReportHTML(ym) {
     const m = calcMacros(rec);
     return `<tr><td>${k}</td><td>${rec.trained ? "نعم" : "لا"}</td><td>${rec.creatine ? "نعم" : "لا"}</td><td>${m.protein}g</td><td>${m.carbs}g</td><td>${escapeHtmlText(rec.note || "")}</td></tr>`;
   }).join("");
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير يزن ${ym}</title><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f8fafc;color:#0f172a}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right}th{background:#e2e8f0}</style></head><body><h1>تقرير متابعة يزن — ${ym}</h1><table><thead><tr><th>التاريخ</th><th>تمرين</th><th>كرياتين</th><th>بروتين</th><th>كارب</th><th>ملاحظة</th></tr></thead><tbody>${rows || "<tr><td colspan='6'>لا توجد بيانات</td></tr>"}</tbody></table></body></html>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير يزن ${ym}</title><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f8fafc;color:#0f172a}table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right;word-break:break-word}th{background:#e2e8f0}.wrap{overflow-x:auto}</style></head><body><h1>تقرير متابعة يزن — ${ym}</h1><div class="wrap"><table><thead><tr><th>التاريخ</th><th>تمرين</th><th>كرياتين</th><th>بروتين</th><th>كارب</th><th>ملاحظة</th></tr></thead><tbody>${rows || "<tr><td colspan='6'>لا توجد بيانات</td></tr>"}</tbody></table></div></body></html>`;
 }
 
 function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -490,7 +505,7 @@ function handleTapTarget(target) {
   if (calDay) {
     currentDate = calDay.getAttribute("data-cal-date");
     viewMonth = currentDate.slice(0, 7);
-    selectedSplitKey = getSplitByDate(currentDate).key;
+    selectedSplitKey = (getSplitByDate(currentDate) || WEEK_SPLITS[0]).key;
     saveState(state);
     renderAll();
     toast("تم تحديد " + currentDate);
@@ -562,7 +577,7 @@ document.addEventListener("click", (e) => {
   if (calDay) {
     currentDate = calDay.dataset.calDate;
     viewMonth = currentDate.slice(0, 7);
-    selectedSplitKey = getSplitByDate(currentDate).key;
+    selectedSplitKey = (getSplitByDate(currentDate) || WEEK_SPLITS[0]).key;
     saveState(state);
     renderAll();
     toast("تم تحديد " + currentDate);
@@ -638,7 +653,7 @@ document.addEventListener("click", (e) => {
     const name = prompt("اسم التمرين الجديد:");
     if (!name) return;
     const sets = prompt("الجولات / التكرارات:", "12 x 3") || "12 x 3";
-    const key = id === "todayAddExBtn" ? getSplitByDate(currentDate).key : selectedSplitKey;
+    const key = id === "todayAddExBtn" ? ((getSplitByDate(currentDate) || {}).key || selectedSplitKey) : selectedSplitKey;
     state.customSplitExercises[key] = state.customSplitExercises[key] || [];
     state.customSplitExercises[key].push({
       id: "custom-" + Date.now(),
@@ -667,14 +682,14 @@ document.addEventListener("click", (e) => {
     saveState(state);
     applyTheme();
   } else if (id === "openBackupBtn") {
-    document.getElementById("backupTextarea").value = JSON.stringify(state, null, 2);
+    document.getElementById("backupTextarea").value = JSON.stringify({ theme: state.theme, proteinGoal: state.proteinGoal, carbsGoal: state.carbsGoal, savedDaysCount: Object.keys(state.savedDaySnapshots || {}).length, daysCount: Object.keys(state.days || {}).length, state }, null, 2);
     openModal("backupModal");
   } else if (id === "exportJsonBtn") {
-    document.getElementById("backupTextarea").value = JSON.stringify(state, null, 2);
+    document.getElementById("backupTextarea").value = JSON.stringify({ theme: state.theme, proteinGoal: state.proteinGoal, carbsGoal: state.carbsGoal, savedDaysCount: Object.keys(state.savedDaySnapshots || {}).length, daysCount: Object.keys(state.days || {}).length, state }, null, 2);
     toast("تم تجهيز JSON");
   } else if (id === "importJsonBtn") {
     try {
-      state = Object.assign(defaultState(), JSON.parse(document.getElementById("backupTextarea").value));
+      const parsedBackup = JSON.parse(document.getElementById("backupTextarea").value); const nextState = (parsedBackup && parsedBackup.state && typeof parsedBackup.state === "object") ? parsedBackup.state : parsedBackup; state = Object.assign(defaultState(), nextState);
       saveState(state);
       renderAll();
       toast("تم الاستيراد");
