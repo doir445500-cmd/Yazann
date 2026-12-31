@@ -264,7 +264,7 @@ function renderWeekBar() {
     b.type = "button";
     b.className = "day-pill" + (sp.key === selectedSplitKey ? " active" : "");
     b.textContent = sp.label;
-    b.dataset.splitPick = sp.key;
+    b.setAttribute("data-split-pick", sp.key);
     weekBar.appendChild(b);
   });
   const activeSplit = WEEK_SPLITS.find(s => s.key === selectedSplitKey) || WEEK_SPLITS[0];
@@ -427,7 +427,7 @@ function renderMonthAndStats() {
       (isCreatine ? " creatine" : "") +
       (pDone ? " protein-ok" : "") +
       (iso === currentDate ? " selected" : "");
-    cell.dataset.calDate = iso;
+    cell.setAttribute("data-cal-date", iso);
     cell.textContent = String(d);
     grid.appendChild(cell);
   }
@@ -476,6 +476,34 @@ document.addEventListener("input", (e) => {
   }
 });
 
+function handleTapTarget(target) {
+  const splitPick = target.closest("[data-split-pick]");
+  if (splitPick) {
+    selectedSplitKey = splitPick.getAttribute("data-split-pick");
+    renderWeekBar();
+    return true;
+  }
+  const calDay = target.closest("[data-cal-date]");
+  if (calDay) {
+    currentDate = calDay.getAttribute("data-cal-date");
+    viewMonth = currentDate.slice(0, 7);
+    saveState(state);
+    renderAll();
+    setTab("today");
+    return true;
+  }
+  return false;
+}
+
+let _lastTouchTs = 0;
+document.addEventListener("touchend", (e) => {
+  const t = e.target && e.target.closest ? e.target.closest("[data-split-pick], [data-cal-date]") : null;
+  if (!t) return;
+  _lastTouchTs = Date.now();
+  e.preventDefault();
+  handleTapTarget(t);
+}, { passive: false });
+
 document.addEventListener("click", (e) => {
   const tabBtn = e.target.closest(".tab-btn");
   if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
@@ -519,14 +547,14 @@ document.addEventListener("click", (e) => {
     return;
   }
 
-  const splitPick = e.target.closest("[data-splitPick]");
+  const splitPick = e.target.closest("[data-split-pick]");
   if (splitPick) {
     selectedSplitKey = splitPick.dataset.splitPick;
     renderWeekBar();
     return;
   }
 
-  const calDay = e.target.closest("[data-calDate]");
+  const calDay = e.target.closest("[data-cal-date]");
   if (calDay) {
     currentDate = calDay.dataset.calDate;
     viewMonth = currentDate.slice(0, 7);
