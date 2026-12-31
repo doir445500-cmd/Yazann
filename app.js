@@ -1,183 +1,342 @@
-const STORAGE_KEY = "yazeen_fitness_tracker_v1";
-const memoryFallback = { value: null };
+const STORAGE_KEY = "yazeen_fitness_v2";
+const memoryStore = { raw: null };
 
-const SCHEDULE = {
-  6: { name: "Saturday — Push", items: [
-    { id: "bench", title: "Flat Barbell Bench Press", sets: "4x8-10", img: svgMachine("Bench") },
-    { id: "ohp", title: "Seated Dumbbell Shoulder Press", sets: "3x10-12", img: svgMachine("OHP") },
-    { id: "tricep", title: "Cable Tricep Pushdown", sets: "3x12-15", img: svgMachine("Cable") }
+const WEEK_SPLITS = [
+  { key: "sat", dow: 6, label: "السبت", title: "اليوم 1 — صدر وترايسبس", exercises: [
+    { id: "chest-press", name: "Chest Press Machine .1", machine: "Chest Press / Cable Machine", sets: "12 x 2", img: makeImg("Chest Press", "#1d4ed8") },
+    { id: "lat-pulldown", name: "Lat Pulldown .2", machine: "Lat Pulldown / Row Machine", sets: "12 x 2", img: makeImg("Lat Pulldown", "#0f766e") },
+    { id: "lateral-raise", name: "Lateral Raise .3", machine: "Shoulder Press / Pec Deck", sets: "15 x 2", img: makeImg("Lateral Raise", "#7c3aed") },
+    { id: "leg-curl", name: "Seated Leg Curl .4", machine: "Leg Press / Leg Curl Machine", sets: "12 x 2", img: makeImg("Leg Curl", "#b45309") }
   ]},
-  0: { name: "Sunday — Pull", items: [
-    { id: "lat", title: "Lat Pulldown Machine", sets: "4x10-12", img: svgMachine("Lat") },
-    { id: "row", title: "Seated Cable Row", sets: "3x10-12", img: svgMachine("Row") },
-    { id: "curl", title: "EZ-Bar Bicep Curl", sets: "3x10-12", img: svgMachine("Curl") }
+  { key: "sun", dow: 0, label: "الأحد", title: "اليوم 2 — ظهر وبايسبس", exercises: [
+    { id: "cable-row", name: "Seated Cable Row .1", machine: "Row Machine", sets: "12 x 3", img: makeImg("Cable Row", "#0369a1") },
+    { id: "bicep-curl", name: "EZ Curl .2", machine: "Cable / Dumbbell", sets: "12 x 3", img: makeImg("Bicep Curl", "#047857") }
   ]},
-  1: { name: "Monday — Legs", items: [
-    { id: "squat", title: "Barbell Back Squat", sets: "4x6-10", img: svgMachine("Squat") },
-    { id: "legpress", title: "Leg Press Machine", sets: "3x12", img: svgMachine("Press") },
-    { id: "ham", title: "Lying Leg Curl", sets: "3x12-15", img: svgMachine("Ham") }
+  { key: "mon", dow: 1, label: "الاثنين", title: "اليوم 3 — أرجل وأكتاف", exercises: [
+    { id: "leg-press", name: "Leg Press .1", machine: "Leg Press Machine", sets: "12 x 3", img: makeImg("Leg Press", "#b45309") },
+    { id: "shoulder-press", name: "Shoulder Press .2", machine: "Shoulder Press", sets: "10 x 3", img: makeImg("Shoulder", "#6d28d9") }
   ]},
-  2: { name: "Tuesday — Upper", items: [
-    { id: "inc", title: "Incline Dumbbell Press", sets: "3x10-12", img: svgMachine("Incline") },
-    { id: "chestrow", title: "Chest-Supported Row", sets: "3x10-12", img: svgMachine("Row") }
+  { key: "tue", dow: 2, label: "الثلاثاء", title: "اليوم 4 — كارديو وبطن", exercises: [
+    { id: "bike", name: "Stationary Bike .1", machine: "Stationary Bike", sets: "min easy 10", img: makeImg("Bike", "#0f766e") },
+    { id: "crunch", name: "Cable Crunch .2", machine: "Cable Machine", sets: "15 x 3", img: makeImg("Crunch", "#1d4ed8") }
   ]},
-  3: { name: "Wednesday — Lower & Core", items: [
-    { id: "rdl", title: "Romanian Deadlift", sets: "3x8-10", img: svgMachine("RDL") },
-    { id: "plank", title: "Cable Crunch / Plank", sets: "3x45s", img: svgMachine("Core") }
+  { key: "wed", dow: 3, label: "الأربعاء", title: "اليوم 5 — جسم علوي وأرجل وبطن", exercises: [
+    { id: "incline-press", name: "Incline Chest Press .1", machine: "Chest Press / Cable Machine", sets: "10 x 3", img: makeImg("Incline", "#1d4ed8") },
+    { id: "bike-wed", name: "Stationary Bike .2", machine: "Stationary Bike", sets: "min easy 10", img: makeImg("Bike", "#0f766e") }
   ]},
-  4: { name: "Thursday — Conditioning", items: [
-    { id: "tread", title: "Incline Treadmill Walk", sets: "30 min", img: svgMachine("Cardio") },
-    { id: "latraise", title: "Lateral Raise Machine", sets: "4x15", img: svgMachine("Delts") }
+  { key: "thu", dow: 4, label: "الخميس", title: "اليوم 6 — متابعة وتحمل", exercises: [
+    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeImg("Walk", "#0369a1") }
   ]},
-  5: { name: "Friday — Recovery", items: [
-    { id: "mobility", title: "Full Body Mobility & Walk", sets: "20 min", img: svgMachine("Rest") }
+  { key: "fri", dow: 5, label: "الجمعة", title: "اليوم 7 — استشفاء وساونا", exercises: [
+    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeImg("Recovery", "#334155") }
   ]}
-};
+];
 
-function svgMachine(label) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" rx="24" fill="#102036"/><circle cx="120" cy="96" r="44" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="3"/><text x="120" y="104" text-anchor="middle" fill="#eaf4ff" font-family="sans-serif" font-size="22" font-weight="700">${label}</text><text x="120" y="185" text-anchor="middle" fill="#8fa9c7" font-family="sans-serif" font-size="16">Gym Gear</text></svg>`;
+function makeImg(label, color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="18" fill="${color}" fill-opacity="0.28"/><rect x="14" y="14" width="292" height="172" rx="14" fill="#0b1524" stroke="${color}" stroke-width="3"/><text x="160" y="95" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="24" font-weight="700">${label}</text><text x="160" y="132" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="15">اضغط للصورة الكاملة</text></svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
 
-function todayISO() { return new Date().toISOString().slice(0, 10); }
-function defaultState() { return { theme: "dark", days: {}, reports: [] }; }
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function defaultState() {
+  return {
+    theme: "dark",
+    proteinGoal: 150,
+    carbsGoal: 200,
+    rules: [
+      "الالتزام بالماء 3 لتر يومياً",
+      "النوم 7-8 ساعات قدر الإمكان"
+    ],
+    days: {},
+    customSplitExercises: {}
+  };
+}
 
 function loadState() {
   try {
     const hash = location.hash || "";
-    if (hash.startsWith("#data=")) {
+    if (hash.startsWith("#snap=")) {
       const parsed = JSON.parse(decodeURIComponent(hash.slice(6)));
-      if (parsed && typeof parsed === "object") { saveState(parsed); return parsed; }
+      if (parsed && typeof parsed === "object") {
+        saveState(parsed);
+        return parsed;
+      }
     }
   } catch (_) {}
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (_) {}
-  return memoryFallback.value ? JSON.parse(memoryFallback.value) : defaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+  } catch (_) {}
+  if (memoryStore.raw) return Object.assign(defaultState(), JSON.parse(memoryStore.raw));
+  return defaultState();
 }
 
 function saveState(next) {
   const raw = JSON.stringify(next);
-  memoryFallback.value = raw;
+  memoryStore.raw = raw;
   try { localStorage.setItem(STORAGE_KEY, raw); } catch (_) {}
 }
 
 let state = loadState();
-let currentDate = todayISO();
+let currentDate = isoDate(new Date());
+let currentTab = "today";
+let selectedSplitKey = "sat";
+let viewMonth = currentDate.slice(0, 7);
 
-function ensureDay(d) {
-  if (!state.days[d]) state.days[d] = { done: {}, protein: 0, carbs: 0, weight: "", creatine: false, note: "" };
-  return state.days[d];
+function ensureDay(dateStr) {
+  if (!state.days[dateStr]) {
+    state.days[dateStr] = {
+      trained: false,
+      creatine: false,
+      note: "",
+      meals: {
+        breakfast: { food: "", protein: 0, carbs: 0 },
+        lunch: { food: "", protein: 0, carbs: 0 },
+        dinner: { food: "", protein: 0, carbs: 0 },
+        snack: { food: "", protein: 0, carbs: 0 }
+      },
+      logs: {}
+    };
+  }
+  return state.days[dateStr];
+}
+
+function getSplitByDate(dateStr) {
+  const dow = new Date(dateStr + "T12:00:00").getDay();
+  return WEEK_SPLITS.find(s => s.dow === dow) || WEEK_SPLITS[0];
+}
+
+function getSplitExercises(splitKey) {
+  const base = (WEEK_SPLITS.find(s => s.key === splitKey) || WEEK_SPLITS[0]).exercises;
+  const extra = state.customSplitExercises[splitKey] || [];
+  return [...base, ...extra];
+}
+
+function calcMacros(dayObj) {
+  let protein = 0;
+  let carbs = 0;
+  Object.values(dayObj.meals || {}).forEach(m => {
+    protein += Number(m.protein || 0);
+    carbs += Number(m.carbs || 0);
+  });
+  return { protein, carbs };
 }
 
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2200);
+  setTimeout(() => el.classList.remove("show"), 2000);
 }
 
 function applyTheme() {
   document.documentElement.setAttribute("data-theme", state.theme === "light" ? "light" : "dark");
+  document.getElementById("themeBtn").textContent = state.theme === "light" ? "☀️ المظهر" : "🌙 المظهر";
+}
+
+function setTab(tabName) {
+  currentTab = tabName;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tabName));
+  const labels = { today: "اليوم", workouts: "التمارين", nutrition: "التغذية", month: "الشهر", notes: "ملاحظة" };
+  document.getElementById("sectionBadge").textContent = "القسم: " + (labels[tabName] || "اليوم");
+}
+
+function renderExerciseCards(containerId, splitObj, dayObj) {
+  const box = document.getElementById(containerId);
+  const items = getSplitExercises(splitObj.key);
+  box.innerHTML = "";
+  items.forEach(ex => {
+    const log = dayObj.logs[ex.id] || { weight: "", reps: "", note: "" };
+    const card = document.createElement("div");
+    card.className = "exercise-card";
+    card.innerHTML = `
+      <div class="exercise-top">
+        <div class="exercise-meta">
+          <img src="${ex.img}" alt="${ex.name}" class="exercise-thumb" data-img-title="${ex.name}" />
+          <div>
+            <div class="exercise-title">${ex.name}</div>
+            <div class="exercise-sub">${ex.machine} (اضغط للصورة الكاملة)</div>
+          </div>
+        </div>
+        <button type="button" class="btn-delete" data-del-ex="${ex.id}" data-split="${splitObj.key}">حذف</button>
+      </div>
+      <div class="exercise-inputs">
+        <label class="mini-field">
+          <span>الجولات</span>
+          <input type="text" value="${escapeAttr(ex.sets)}" readonly />
+        </label>
+        <label class="mini-field">
+          <span>الوزن (kg)</span>
+          <input type="text" data-ex-log="${ex.id}" data-field="weight" value="${escapeAttr(log.weight)}" placeholder="" />
+        </label>
+        <label class="mini-field">
+          <span>التكرارات</span>
+          <input type="text" data-ex-log="${ex.id}" data-field="reps" value="${escapeAttr(log.reps)}" placeholder="" />
+        </label>
+        <label class="mini-field span-2">
+          <span>ملاحظة</span>
+          <input type="text" data-ex-log="${ex.id}" data-field="note" value="${escapeAttr(log.note)}" placeholder="" />
+        </label>
+      </div>
+    `;
+    box.appendChild(card);
+  });
+}
+
+function escapeAttr(v) {
+  return String(v || "").replace(/"/g, "&quot;");
 }
 
 function renderAll() {
   applyTheme();
-  document.getElementById("datePicker").value = currentDate;
-  const monthInput = document.getElementById("monthPicker");
-  if (!monthInput.value) monthInput.value = currentDate.slice(0, 7);
-
   const dayObj = ensureDay(currentDate);
-  const plan = SCHEDULE[new Date(currentDate + "T12:00:00").getDay()] || SCHEDULE[5];
-  const todayBox = document.getElementById("todayExercises");
-  todayBox.innerHTML = `<div style="margin-bottom:8px;"><span class="pill">${plan.name}</span></div>`;
-  let doneCount = 0;
+  const splitForDay = getSplitByDate(currentDate);
 
-  plan.items.forEach(item => {
-    const checked = !!dayObj.done[item.id];
-    if (checked) doneCount++;
+  document.getElementById("datePicker").value = currentDate;
+
+  const trainedBtn = document.getElementById("trainedToggle");
+  trainedBtn.textContent = dayObj.trained ? "نعم" : "لا";
+  trainedBtn.classList.toggle("on", !!dayObj.trained);
+
+  const creatBtn = document.getElementById("creatineToggle");
+  creatBtn.textContent = dayObj.creatine ? "نعم" : "لا";
+  creatBtn.classList.toggle("on", !!dayObj.creatine);
+
+  const { protein, carbs } = calcMacros(dayObj);
+  const pGoal = Math.max(1, Number(state.proteinGoal || 150));
+  const cGoal = Math.max(1, Number(state.carbsGoal || 200));
+  const pPct = Math.round((protein / pGoal) * 100);
+  const cPct = Math.round((carbs / cGoal) * 100);
+
+  document.getElementById("proteinSummaryText").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
+  document.getElementById("carbsSummaryText").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
+  document.getElementById("proteinBar").style.width = Math.min(100, pPct) + "%";
+  document.getElementById("carbsBar").style.width = Math.min(100, cPct) + "%";
+
+  document.getElementById("proteinGoalInput").value = pGoal;
+  document.getElementById("carbsGoalInput").value = cGoal;
+  document.getElementById("nutProteinLabel").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
+  document.getElementById("nutCarbsLabel").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
+  document.getElementById("nutProteinBar").style.width = Math.min(100, pPct) + "%";
+  document.getElementById("nutCarbsBar").style.width = Math.min(100, cPct) + "%";
+
+  ["breakfast", "lunch", "dinner", "snack"].forEach(meal => {
+    const mObj = dayObj.meals[meal] || { food: "", protein: 0, carbs: 0 };
+    const foodEl = document.querySelector(`[data-meal="${meal}"][data-field="food"]`);
+    const pEl = document.querySelector(`[data-meal="${meal}"][data-field="protein"]`);
+    const cEl = document.querySelector(`[data-meal="${meal}"][data-field="carbs"]`);
+    if (foodEl) foodEl.value = mObj.food || "";
+    if (pEl) pEl.value = mObj.protein || 0;
+    if (cEl) cEl.value = mObj.carbs || 0;
+  });
+
+  renderExerciseCards("todayExercisesList", splitForDay, dayObj);
+
+  const weekBar = document.getElementById("weekDaysBar");
+  weekBar.innerHTML = "";
+  WEEK_SPLITS.forEach(sp => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "day-pill" + (sp.key === selectedSplitKey ? " active" : "");
+    b.textContent = sp.label;
+    b.dataset.splitPick = sp.key;
+    weekBar.appendChild(b);
+  });
+  const activeSplit = WEEK_SPLITS.find(s => s.key === selectedSplitKey) || WEEK_SPLITS[0];
+  document.getElementById("splitTitle").textContent = activeSplit.title;
+  renderExerciseCards("workoutExercisesList", activeSplit, dayObj);
+
+  document.getElementById("dayNoteInput").value = dayObj.note || "";
+  renderRules();
+  renderMonthAndStats();
+}
+
+function renderRules() {
+  const list = document.getElementById("rulesList");
+  list.innerHTML = "";
+  (state.rules || []).forEach((rule, idx) => {
     const row = document.createElement("div");
-    row.className = "exercise-row";
-    row.innerHTML = `
-      <img src="${item.img}" alt="${item.title}" data-lightbox="${item.title}" />
-      <div style="flex:1"><div><strong>${item.title}</strong></div><small style="color:var(--muted)">${item.sets}</small></div>
-      <input type="checkbox" data-ex-id="${item.id}" ${checked ? "checked" : ""} />
-    `;
-    todayBox.appendChild(row);
-  });
-
-  document.getElementById("kpiDone").textContent = `${doneCount} / ${plan.items.length}`;
-  document.getElementById("kpiProtein").textContent = dayObj.protein || 0;
-  document.getElementById("kpiCarbs").textContent = dayObj.carbs || 0;
-  document.getElementById("creatineCheck").checked = !!dayObj.creatine;
-  document.getElementById("proteinInput").value = dayObj.protein || "";
-  document.getElementById("carbsInput").value = dayObj.carbs || "";
-  document.getElementById("weightInput").value = dayObj.weight || "";
-  document.getElementById("noteInput").value = dayObj.note || "";
-
-  renderWeekly();
-  renderMonth();
-  renderArchive();
-}
-
-function renderWeekly() {
-  const wrap = document.getElementById("weeklySchedule");
-  wrap.innerHTML = "";
-  [6, 0, 1, 2, 3, 4, 5].forEach(d => {
-    const p = SCHEDULE[d];
-    const box = document.createElement("div");
-    box.style.marginBottom = "12px";
-    box.innerHTML = `<div class="pill" style="margin-bottom:6px;">${p.name}</div>`;
-    p.items.forEach(it => {
-      const row = document.createElement("div");
-      row.className = "exercise-row";
-      row.innerHTML = `<img src="${it.img}" alt="${it.title}" data-lightbox="${it.title}" /><div><strong>${it.title}</strong><br><small style="color:var(--muted)">${it.sets}</small></div>`;
-      box.appendChild(row);
-    });
-    wrap.appendChild(box);
+    row.className = "rule-item";
+    row.innerHTML = `<span>${idx + 1}. ${escapeHtmlText(rule)}</span><button type="button" class="btn-delete" data-del-rule="${idx}">حذف</button>`;
+    list.appendChild(row);
   });
 }
 
-function renderMonth() {
-  const ym = document.getElementById("monthPicker").value || currentDate.slice(0, 7);
-  const [y, m] = ym.split("-").map(Number);
+function escapeHtmlText(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderMonthAndStats() {
+  const [y, m] = viewMonth.split("-").map(Number);
+  const dt = new Date(y, m - 1, 1);
+  const arMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  document.getElementById("monthHeading").textContent = `${arMonths[m - 1] || ""} ${y}`;
+
   const daysInMonth = new Date(y, m, 0).getDate();
-  const grid = document.getElementById("monthGrid");
+  const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
-  for (let day = 1; day <= daysInMonth; day++) {
-    const iso = `${ym}-${String(day).padStart(2, "0")}`;
+
+  let trainCount = 0;
+  let creatineCount = 0;
+  const pGoal = Math.max(1, Number(state.proteinGoal || 150));
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${viewMonth}-${String(d).padStart(2, "0")}`;
     const rec = state.days[iso];
-    const hasWork = rec && Object.values(rec.done || {}).some(Boolean);
-    const cell = document.createElement("div");
-    cell.className = "day-cell" + (hasWork ? " done" : "");
-    cell.dataset.pickDate = iso;
-    cell.innerHTML = `<strong>${day}</strong><br><small>${rec && rec.creatine ? "كرياتين" : "—"}</small>`;
+    const isTrained = !!(rec && rec.trained);
+    const isCreatine = !!(rec && rec.creatine);
+    const macros = rec ? calcMacros(rec) : { protein: 0, carbs: 0 };
+    const pDone = macros.protein >= pGoal;
+
+    if (isTrained) trainCount++;
+    if (isCreatine) creatineCount++;
+
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "cal-day" +
+      (isTrained ? " trained" : "") +
+      (isCreatine ? " creatine" : "") +
+      (pDone ? " protein-ok" : "") +
+      (iso === currentDate ? " selected" : "");
+    cell.dataset.calDate = iso;
+    cell.textContent = String(d);
     grid.appendChild(cell);
+  }
+
+  const tPct = Math.round((trainCount / daysInMonth) * 100);
+  const cPct = Math.round((creatineCount / daysInMonth) * 100);
+  document.getElementById("statTrainDays").textContent = `${trainCount} / ${daysInMonth} (${tPct}%)`;
+  document.getElementById("statCreatineDays").textContent = `${creatineCount} / ${daysInMonth} (${cPct}%)`;
+
+  const monthsWithData = Array.from(new Set(Object.keys(state.days).map(k => k.slice(0, 7)))).sort().reverse();
+  const archiveBox = document.getElementById("archiveList");
+  if (!monthsWithData.length) {
+    archiveBox.innerHTML = `<div class="exercise-sub">لا توجد شهور محفوظة بعد.</div>`;
+  } else {
+    archiveBox.innerHTML = monthsWithData.map(ym => `
+      <div class="archive-item">
+        <div><strong>${ym}</strong> • بيانات مسجلة</div>
+        <button type="button" class="btn btn-dark small-btn" data-open-ym="${ym}">تنزيل تقرير HTML</button>
+      </div>
+    `).join("");
   }
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
-function buildMonthlyReportHTML(ym) {
-  const entries = Object.entries(state.days).filter(([k]) => k.startsWith(ym)).sort(([a], [b]) => a.localeCompare(b));
-  let workoutDays = 0, creatineDays = 0, sumP = 0, sumC = 0, countN = 0;
-  const rows = entries.map(([d, v]) => {
-    const exDone = Object.values(v.done || {}).filter(Boolean).length;
-    if (exDone > 0) workoutDays++;
-    if (v.creatine) creatineDays++;
-    if (v.protein || v.carbs) { sumP += Number(v.protein || 0); sumC += Number(v.carbs || 0); countN++; }
-    return `<tr><td>${d}</td><td>${exDone}</td><td>${v.creatine ? "نعم" : "لا"}</td><td>${v.protein || 0}g</td><td>${v.carbs || 0}g</td><td>${v.weight || "-"}</td><td>${escapeHtml(v.note || "")}</td></tr>`;
+function buildReportHTML(ym) {
+  const keys = Object.keys(state.days).filter(k => k.startsWith(ym)).sort();
+  const rows = keys.map(k => {
+    const rec = state.days[k];
+    const m = calcMacros(rec);
+    return `<tr><td>${k}</td><td>${rec.trained ? "نعم" : "لا"}</td><td>${rec.creatine ? "نعم" : "لا"}</td><td>${m.protein}g</td><td>${m.carbs}g</td><td>${escapeHtmlText(rec.note || "")}</td></tr>`;
   }).join("");
-  const avgP = countN ? Math.round(sumP / countN) : 0;
-  const avgC = countN ? Math.round(sumC / countN) : 0;
-  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير يزن ${ym}</title><style>body{font-family:system-ui,sans-serif;background:#f4f8fc;color:#0f172a;padding:24px}h1{margin:0 0 12px;color:#0369a1}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}.kpi{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px}.kpi b{display:block;font-size:20px;color:#0284c7}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right;font-size:13px}th{background:#e0f2fe}@media print{button{display:none}}</style></head><body><h1>تقرير متابعة يزن — ${ym}</h1><button onclick="window.print()">طباعة / حفظ PDF</button><div class="kpis"><div class="kpi"><span>أيام التمرين</span><b>${workoutDays}</b></div><div class="kpi"><span>أيام الكرياتين</span><b>${creatineDays}</b></div><div class="kpi"><span>متوسط البروتين</span><b>${avgP}g</b></div><div class="kpi"><span>متوسط الكارب</span><b>${avgC}g</b></div></div><table><thead><tr><th>التاريخ</th><th>تمارين</th><th>كرياتين</th><th>بروتين</th><th>كارب</th><th>وزن</th><th>ملاحظة</th></tr></thead><tbody>${rows || "<tr><td colspan='7'>لا توجد بيانات مسجلة لهذا الشهر</td></tr>"}</tbody></table></body></html>`;
-}
-
-function renderArchive() {
-  const box = document.getElementById("reportArchive");
-  box.innerHTML = state.reports.length
-    ? state.reports.map(r => `<div style="margin-bottom:6px;"><span class="pill">${r.ym}</span> — تم التوليد ${r.createdAt}</div>`).join("")
-    : `<small style="color:var(--muted)">لم يتم حفظ تقارير بعد.</small>`;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير يزن ${ym}</title><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f8fafc;color:#0f172a}table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right}th{background:#e2e8f0}</style></head><body><h1>تقرير متابعة يزن — ${ym}</h1><table><thead><tr><th>التاريخ</th><th>تمرين</th><th>كرياتين</th><th>بروتين</th><th>كارب</th><th>ملاحظة</th></tr></thead><tbody>${rows || "<tr><td colspan='6'>لا توجد بيانات</td></tr>"}</tbody></table></body></html>`;
 }
 
 function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -185,96 +344,199 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 
 document.addEventListener("click", (e) => {
   const tabBtn = e.target.closest(".tab-btn");
-  if (tabBtn) {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === tabBtn));
-    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + tabBtn.dataset.tab));
-    return;
-  }
-  const closeBtn = e.target.closest("[data-close]");
-  if (closeBtn) { closeModal(closeBtn.dataset.close); return; }
-  const img = e.target.closest("img[data-lightbox]");
-  if (img) {
-    document.getElementById("lightboxTitle").textContent = img.dataset.lightbox;
-    document.getElementById("lightboxImg").src = img.src;
+  if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
+
+  const closeEl = e.target.closest("[data-close]");
+  if (closeEl) { closeModal(closeEl.dataset.close); return; }
+
+  const thumb = e.target.closest(".exercise-thumb");
+  if (thumb) {
+    document.getElementById("lightboxTitle").textContent = thumb.dataset.imgTitle || "صورة الجهاز";
+    document.getElementById("lightboxImg").src = thumb.src;
     openModal("lightboxModal");
     return;
   }
-  const dayCell = e.target.closest("[data-pick-date]");
-  if (dayCell) {
-    currentDate = dayCell.dataset.pickDate;
+
+  const jumpBtn = e.target.closest("[data-jump]");
+  if (jumpBtn) {
+    const base = new Date(currentDate + "T12:00:00");
+    if (jumpBtn.dataset.jump === "prev") base.setDate(base.getDate() - 1);
+    else if (jumpBtn.dataset.jump === "next") base.setDate(base.getDate() + 1);
+    else currentDate = isoDate(new Date());
+    if (jumpBtn.dataset.jump !== "today") currentDate = isoDate(base);
+    viewMonth = currentDate.slice(0, 7);
+    saveState(state);
     renderAll();
-    document.querySelector('.tab-btn[data-tab="today"]').click();
     return;
   }
-  const actEl = e.target.closest("[data-action]");
-  if (!actEl) return;
-  const act = actEl.dataset.action;
 
-  if (act === "toggle-theme") {
+  const splitPick = e.target.closest("[data-splitPick]");
+  if (splitPick) { selectedSplitKey = splitPick.dataset.splitPick; renderAll(); return; }
+
+  const calDay = e.target.closest("[data-calDate]");
+  if (calDay) {
+    currentDate = calDay.dataset.calDate;
+    viewMonth = currentDate.slice(0, 7);
+    renderAll();
+    setTab("today");
+    return;
+  }
+
+  const delEx = e.target.closest("[data-del-ex]");
+  if (delEx) {
+    const spKey = delEx.dataset.split;
+    const exId = delEx.dataset.delEx;
+    state.customSplitExercises[spKey] = (state.customSplitExercises[spKey] || []).filter(x => x.id !== exId);
+    const spObj = WEEK_SPLITS.find(s => s.key === spKey);
+    if (spObj) spObj.exercises = spObj.exercises.filter(x => x.id !== exId);
+    saveState(state);
+    renderAll();
+    toast("تم حذف التمرين");
+    return;
+  }
+
+  const delRule = e.target.closest("[data-del-rule]");
+  if (delRule) {
+    state.rules.splice(Number(delRule.dataset.delRule), 1);
+    saveState(state);
+    renderRules();
+    return;
+  }
+
+  const addP = e.target.closest("[data-add-protein]");
+  if (addP) {
+    const d = ensureDay(currentDate);
+    d.meals.snack.protein = Number(d.meals.snack.protein || 0) + Number(addP.dataset.addProtein);
+    saveState(state);
+    renderAll();
+    toast(`تمت إضافة +${addP.dataset.addProtein}g بروتين`);
+    return;
+  }
+
+  const openYm = e.target.closest("[data-open-ym]");
+  if (openYm) {
+    const ym = openYm.dataset.openYm;
+    const blob = new Blob([buildReportHTML(ym)], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `yazeen-report-${ym}.html`;
+    a.click();
+    toast(`تم تنزيل تقرير ${ym}`);
+    return;
+  }
+
+  const id = e.target.id;
+  const d = ensureDay(currentDate);
+  if (id === "trainedToggle") { d.trained = !d.trained; saveState(state); renderAll(); }
+  else if (id === "creatineToggle") { d.creatine = !d.creatine; saveState(state); renderAll(); }
+  else if (id === "logDayWorkoutBtn") { d.trained = true; saveState(state); renderAll(); toast("تم تسجيل التمرين لليوم"); }
+  else if (id === "goNutritionBtn") { setTab("nutrition"); }
+  else if (id === "addExerciseBtn" || id === "todayAddExBtn") {
+    const name = prompt("اسم التمرين الجديد:");
+    if (!name) return;
+    const sets = prompt("الجولات / التكرارات:", "12 x 3") || "12 x 3";
+    const key = id === "todayAddExBtn" ? getSplitByDate(currentDate).key : selectedSplitKey;
+    state.customSplitExercises[key] = state.customSplitExercises[key] || [];
+    state.customSplitExercises[key].push({
+      id: "custom-" + Date.now(),
+      name,
+      machine: "جهاز مخصص",
+      sets,
+      img: makeImg(name.slice(0, 12), "#0284c7")
+    });
+    saveState(state);
+    renderAll();
+    toast("تمت إضافة التمرين");
+  } else if (id === "saveNoteBtn") {
+    d.note = document.getElementById("dayNoteInput").value;
+    saveState(state);
+    toast("تم حفظ الملاحظة");
+  } else if (id === "addRuleBtn") {
+    const inp = document.getElementById("newRuleInput");
+    const val = inp.value.trim();
+    if (!val) return;
+    state.rules.push(val);
+    inp.value = "";
+    saveState(state);
+    renderRules();
+  } else if (id === "themeBtn") {
     state.theme = state.theme === "light" ? "dark" : "light";
     saveState(state);
     applyTheme();
-  } else if (act === "save-nutrition") {
-    const d = ensureDay(currentDate);
-    d.protein = Number(document.getElementById("proteinInput").value || 0);
-    d.carbs = Number(document.getElementById("carbsInput").value || 0);
-    d.weight = document.getElementById("weightInput").value;
-    saveState(state);
-    renderAll();
-    toast("تم حفظ التغذية");
-  } else if (act === "save-note") {
-    ensureDay(currentDate).note = document.getElementById("noteInput").value;
-    saveState(state);
-    toast("تم حفظ الملاحظة");
-  } else if (act === "open-backup") {
-    document.getElementById("backupJson").value = JSON.stringify(state, null, 2);
+  } else if (id === "openBackupBtn") {
+    document.getElementById("backupTextarea").value = JSON.stringify(state, null, 2);
     openModal("backupModal");
-  } else if (act === "export-json") {
-    document.getElementById("backupJson").value = JSON.stringify(state, null, 2);
+  } else if (id === "exportJsonBtn") {
+    document.getElementById("backupTextarea").value = JSON.stringify(state, null, 2);
     toast("تم تجهيز JSON");
-  } else if (act === "import-json") {
+  } else if (id === "importJsonBtn") {
     try {
-      state = Object.assign(defaultState(), JSON.parse(document.getElementById("backupJson").value));
+      state = Object.assign(defaultState(), JSON.parse(document.getElementById("backupTextarea").value));
       saveState(state);
       renderAll();
       toast("تم الاستيراد");
     } catch (_) { toast("JSON غير صالح"); }
-  } else if (act === "copy-hash-link") {
-    navigator.clipboard?.writeText(location.origin + location.pathname + "#data=" + encodeURIComponent(JSON.stringify(state)));
-    toast("تم نسخ الرابط");
-  } else if (act === "open-report") {
-    const ym = document.getElementById("monthPicker").value || currentDate.slice(0, 7);
-    document.getElementById("reportFrame").srcdoc = buildMonthlyReportHTML(ym);
+  } else if (id === "copySnapshotUrlBtn") {
+    const url = location.origin + location.pathname + "#snap=" + encodeURIComponent(JSON.stringify(state));
+    navigator.clipboard?.writeText(url);
+    toast("تم نسخ رابط اللقطة");
+  } else if (id === "openReportBtn" || id === "bannerReportBtn" || id === "monthReportBtn") {
+    document.getElementById("reportFrame").srcdoc = buildReportHTML(viewMonth);
     openModal("reportModal");
-  } else if (act === "download-report") {
-    const ym = document.getElementById("monthPicker").value || currentDate.slice(0, 7);
-    const blob = new Blob([buildMonthlyReportHTML(ym)], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
+  } else if (id === "downloadHtmlReportBtn") {
+    const blob = new Blob([buildReportHTML(viewMonth)], { type: "text/html;charset=utf-8" });
     const a = document.createElement("a");
-    a.href = url;
-    a.download = `yazeen-report-${ym}.html`;
+    a.href = URL.createObjectURL(blob);
+    a.download = `yazeen-report-${viewMonth}.html`;
     a.click();
-    URL.revokeObjectURL(url);
-    state.reports.unshift({ ym, createdAt: new Date().toISOString().slice(0, 16).replace("T", " ") });
-    saveState(state);
-    renderArchive();
-    toast("تم تنزيل التقرير");
-  } else if (act === "copy-summary") {
-    const ym = document.getElementById("monthPicker").value || currentDate.slice(0, 7);
-    const count = Object.keys(state.days).filter(k => k.startsWith(ym)).length;
-    navigator.clipboard?.writeText(`تقرير يزن (${ym}) — أيام مسجلة: ${count}`);
+    toast("تم تنزيل تقرير HTML");
+  } else if (id === "copyReportSummaryBtn" || id === "copyTextSummaryBtn") {
+    const txt = `تقرير يزن (${viewMonth}) — ${document.getElementById("statTrainDays").textContent} | ${document.getElementById("statCreatineDays").textContent}`;
+    navigator.clipboard?.writeText(txt);
     toast("تم نسخ الملخص");
+  } else if (id === "printPdfBtn") {
+    const w = window.open("", "_blank");
+    if (w) { w.document.write(buildReportHTML(viewMonth)); w.document.close(); w.print(); }
+  } else if (id === "prevMonthBtn" || id === "nextMonthBtn" || id === "thisMonthBtn") {
+    if (id === "thisMonthBtn") {
+      viewMonth = isoDate(new Date()).slice(0, 7);
+    } else {
+      const [y, m] = viewMonth.split("-").map(Number);
+      const dt = new Date(y, m - 1 + (id === "nextMonthBtn" ? 1 : -1), 1);
+      viewMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    }
+    renderMonthAndStats();
   }
 });
 
 document.addEventListener("change", (e) => {
-  if (e.target.id === "datePicker") { currentDate = e.target.value || todayISO(); renderAll(); }
-  else if (e.target.id === "monthPicker") { renderMonth(); }
-  else if (e.target.id === "creatineCheck") { ensureDay(currentDate).creatine = e.target.checked; saveState(state); }
-  else if (e.target.matches("input[data-ex-id]")) {
-    ensureDay(currentDate).done[e.target.dataset.exId] = e.target.checked;
+  const d = ensureDay(currentDate);
+  if (e.target.id === "datePicker") {
+    currentDate = e.target.value || isoDate(new Date());
+    viewMonth = currentDate.slice(0, 7);
     saveState(state);
     renderAll();
+  } else if (e.target.id === "proteinGoalInput") {
+    state.proteinGoal = Math.max(1, Number(e.target.value || 150));
+    saveState(state);
+    renderAll();
+  } else if (e.target.id === "carbsGoalInput") {
+    state.carbsGoal = Math.max(1, Number(e.target.value || 200));
+    saveState(state);
+    renderAll();
+  } else if (e.target.dataset.meal) {
+    const meal = e.target.dataset.meal;
+    const field = e.target.dataset.field;
+    d.meals[meal] = d.meals[meal] || { food: "", protein: 0, carbs: 0 };
+    d.meals[meal][field] = field === "food" ? e.target.value : Number(e.target.value || 0);
+    saveState(state);
+    renderAll();
+  } else if (e.target.dataset.exLog) {
+    const exId = e.target.dataset.exLog;
+    const field = e.target.dataset.field;
+    d.logs[exId] = d.logs[exId] || { weight: "", reps: "", note: "" };
+    d.logs[exId][field] = e.target.value;
+    saveState(state);
   }
 });
 
