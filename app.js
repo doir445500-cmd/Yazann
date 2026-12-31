@@ -238,7 +238,13 @@ function getSplitExercises(splitKey) {
   const base = (WEEK_SPLITS.find(s => s.key === splitKey) || WEEK_SPLITS[0]).exercises;
   const deleted = new Set(state.deletedSplitIds[splitKey] || []);
   const extra = state.customSplitExercises[splitKey] || [];
-  return [...base.filter(x => !deleted.has(x.id)), ...extra.filter(x => !deleted.has(x.id))];
+  const key = n => String(n).toLowerCase().replace(/[^a-z0-9\u0621-\u064a]/g, "");
+  const known = WEEK_SPLITS.flatMap(s => s.exercises);
+  const withPhoto = x => {
+    const m = known.find(k => key(k.name) === key(x.name) || key(k.machine) === key(x.name));
+    return m ? { ...x, img: m.img, machine: m.machine } : x;
+  };
+  return [...base.filter(x => !deleted.has(x.id)), ...extra.filter(x => !deleted.has(x.id)).map(withPhoto)];
 }
 
 function calcMacros(dayObj) {
