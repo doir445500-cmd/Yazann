@@ -873,3 +873,12 @@ renderAll();
 { const t = new Date(); t.setDate(t.getDate() + 1); if (t.getDate() !== 1) document.querySelector(".report-banner").hidden = true; }
 connect();
 
+
+// تأكيد قبل حذف التمرين: ضغطتين
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-del-ex]");
+  if (!b || b.dataset.armed) return;
+  e.stopPropagation();
+  b.dataset.armed = "1"; b.textContent = "تأكيد الحذف؟";
+  setTimeout(() => { delete b.dataset.armed; b.textContent = "حذف"; }, 4000);
+}, true);
