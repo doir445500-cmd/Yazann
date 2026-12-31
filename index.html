@@ -2,16 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>متابعة يزن الرياضية — تقرير وتخطيط</title>
-  <link rel="stylesheet" href="style.css?v=20261231g" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="متابعة رياضية بالعربي: جدول تمارين أسبوعي، تسجيل الأوزان والتكرارات، وجبات اليوم مع أشرطة البروتين والكارب، الكرياتين، وتقرير شهري.">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <div class="app">
     <header class="top-header">
       <div class="brand-wrap">
         <div class="brand-title">🏋️ متابعة يزن الرياضية</div>
-        <div class="brand-sub">أهلاً يزن • سجل يومي محفوظ تلقائياً</div>
+        <div class="brand-sub">أهلاً يزن • <span id="sync">جاري التحميل…</span></div>
       </div>
       <div class="header-actions">
         <button type="button" class="btn btn-dark" id="openBackupBtn">💾 حفظ / رابط</button>
@@ -200,14 +202,13 @@
           </div>
         </div>
         <button type="button" class="btn btn-teal full-w" id="monthReportBtn">حفظ تقرير الشهر (HTML متصفح قوقل)</button>
-        <p class="legend">سماوي: تمرين • نعناعي: كرياتين • أبيض: إتمام البروتين • اضغط على أي يوم لفتحه</p>
+        <p class="legend">ذهبي: تمرين • خط سماوي: كرياتين • إطار أبيض: كفيت البروتين • اضغط على أي يوم لفتحه</p>
         <div class="calendar-grid" id="calendarGrid"></div>
       </section>
 
       <section class="card">
         <h2 class="card-title">تقرير إحصاءات نهاية الشهر — يزن</h2>
         <div class="report-actions">
-          <button type="button" class="btn btn-dark" id="printPdfBtn">طباعة / حفظ PDF</button>
           <button type="button" class="btn btn-dark" id="copyTextSummaryBtn">نسخ ملخص نصي</button>
         </div>
         <div class="stats-grid">
@@ -281,7 +282,6 @@
       <div class="modal-btns">
         <button type="button" class="btn btn-teal" id="exportJsonBtn">تصدير JSON</button>
         <button type="button" class="btn btn-dark" id="importJsonBtn">استيراد JSON</button>
-        <button type="button" class="btn btn-dark" id="copySnapshotUrlBtn">نسخ رابط لقطة</button>
       </div>
       <textarea id="backupTextarea" rows="8"></textarea>
     </div>
@@ -303,6 +303,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="app.js?v=20261231g"></script>
+  <div class="modal" id="exModal"><div class="modal-card"><strong>تمرين جديد</strong><p><input id="exName" placeholder="اسم التمرين"></p><p><input id="exSets" value="3 × 12" aria-label="الجولات"></p><div class="modal-btns"><button type="button" class="btn btn-teal" id="exOk">إضافة</button><button type="button" class="btn" data-close="exModal">إلغاء</button></div></div></div>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
