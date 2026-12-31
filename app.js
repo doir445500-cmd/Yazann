@@ -882,3 +882,5 @@ document.addEventListener("click", e => {
   b.dataset.armed = "1"; b.textContent = "تأكيد الحذف؟";
   setTimeout(() => { delete b.dataset.armed; b.textContent = "حذف"; }, 4000);
 }, true);
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
