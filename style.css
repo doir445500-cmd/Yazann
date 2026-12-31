@@ -346,3 +346,6 @@ textarea { width: 100%; resize: vertical; }
   z-index: 80;
 }
 .toast.show { display: block; }
+
+.week-days-bar { scroll-behavior: smooth; }
+.day-pill, .cal-day { -webkit-touch-callout: none; }

@@ -58,10 +58,13 @@ const WEEK_SPLITS = [
     { id: "bike-wed", name: "Stationary Bike .2", machine: "Stationary Bike", sets: "min easy 10", img: makeGymArtwork("Stationary Bike", "كارديو خفيف", "#18b6b0", ICONS.bike) }
   ]},
   { key: "thu", dow: 4, label: "الخميس", title: "اليوم 6 — متابعة وتحمل", exercises: [
-    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeGymArtwork("Incline Walk", "مشي مائل على السير", "#38bdf8", ICONS.walk) }
+    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeGymArtwork("Incline Walk", "مشي مائل على السير", "#38bdf8", ICONS.walk) },
+    { id: "seated-row-thu", name: "Machine Row .2", machine: "Row Machine", sets: "12 x 3", img: makeGymArtwork("Machine Row", "تجديف جهاز للظهر", "#18b6b0", ICONS.row) },
+    { id: "plank-thu", name: "Cable Crunch .3", machine: "Cable Machine", sets: "15 x 3", img: makeGymArtwork("Core Crunch", "بطن وتحمل", "#a78bfa", ICONS.pull) }
   ]},
   { key: "fri", dow: 5, label: "الجمعة", title: "اليوم 7 — استشفاء وساونا", exercises: [
-    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeGymArtwork("Sauna & Recovery", "استشفاء وساونا", "#94a3b8", ICONS.walk) }
+    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeGymArtwork("Sauna & Recovery", "استشفاء وساونا", "#94a3b8", ICONS.walk) },
+    { id: "light-bike-fri", name: "Easy Bike .2", machine: "Stationary Bike", sets: "10 min easy", img: makeGymArtwork("Easy Bike", "إطالة ودراجة خفيفة", "#18b6b0", ICONS.bike) }
   ]}
 ];
 
@@ -120,7 +123,7 @@ state.savedDaySnapshots = state.savedDaySnapshots || {};
 
 let currentDate = isoDate(new Date());
 let currentTab = "today";
-let selectedSplitKey = "sat";
+let selectedSplitKey = getSplitByDate(currentDate).key;
 let viewMonth = currentDate.slice(0, 7);
 
 function ensureDay(dateStr) {
@@ -487,9 +490,10 @@ function handleTapTarget(target) {
   if (calDay) {
     currentDate = calDay.getAttribute("data-cal-date");
     viewMonth = currentDate.slice(0, 7);
+    selectedSplitKey = getSplitByDate(currentDate).key;
     saveState(state);
     renderAll();
-    setTab("today");
+    toast("تم تحديد " + currentDate);
     return true;
   }
   return false;
@@ -558,9 +562,10 @@ document.addEventListener("click", (e) => {
   if (calDay) {
     currentDate = calDay.dataset.calDate;
     viewMonth = currentDate.slice(0, 7);
+    selectedSplitKey = getSplitByDate(currentDate).key;
     saveState(state);
     renderAll();
-    setTab("today");
+    toast("تم تحديد " + currentDate);
     return;
   }
 
