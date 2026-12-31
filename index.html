@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متابعة يزن الرياضية والغذائية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>متابعة يزن الرياضية والغذائية</h1>
+      <small id="statusLine">جاهز — تخزين محلي + نسخ احتياطي</small>
+    </div>
+    <div class="toolbar">
+      <button type="button" data-action="open-backup">حفظ / رابط</button>
+      <button type="button" class="primary" data-action="open-report">تقرير الشهر</button>
+      <button type="button" class="ghost" data-action="toggle-theme">المظهر</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="today">اليوم</button>
+      <button type="button" class="tab-btn" data-tab="workouts">التمارين</button>
+      <button type="button" class="tab-btn" data-tab="nutrition">التغذية</button>
+      <button type="button" class="tab-btn" data-tab="month">الشهر</button>
+      <button type="button" class="tab-btn" data-tab="notes">ملاحظة</button>
+    </div>
+
+    <section id="panel-today" class="panel active">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+          <div>
+            <strong>سجل اليوم:</strong>
+            <input type="date" id="datePicker" />
+          </div>
+          <label><input type="checkbox" id="creatineCheck" /> أخذ الكرياتين اليوم</label>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card kpi"><div class="lbl">التمارين المكتملة</div><div class="val" id="kpiDone">0 / 0</div></div>
+        <div class="card kpi"><div class="lbl">البروتين (g)</div><div class="val" id="kpiProtein">0</div></div>
+        <div class="card kpi"><div class="lbl">الكارب (g)</div><div class="val" id="kpiCarbs">0</div></div>
+      </div>
+
+      <div class="card">
+        <h3>تمارين اليوم</h3>
+        <div id="todayExercises"></div>
+      </div>
+    </section>
+
+    <section id="panel-workouts" class="panel">
+      <div class="card">
+        <h3>الجدول الأسبوعي الكامل (السبت — الجمعة)</h3>
+        <div id="weeklySchedule"></div>
+      </div>
+    </section>
+
+    <section id="panel-nutrition" class="panel">
+      <div class="card">
+        <h3>تغذية اليوم</h3>
+        <div class="grid-3">
+          <div>
+            <label>البروتين (g)</label>
+            <input type="number" id="proteinInput" min="0" step="1" style="width:100%" />
+          </div>
+          <div>
+            <label>الكارب (g)</label>
+            <input type="number" id="carbsInput" min="0" step="1" style="width:100%" />
+          </div>
+          <div>
+            <label>الوزن (kg)</label>
+            <input type="number" id="weightInput" min="0" step="0.1" style="width:100%" />
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <button type="button" class="primary" data-action="save-nutrition">حفظ التغذية</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-month" class="panel">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3>تقويم الشهر</h3>
+          <input type="month" id="monthPicker" />
+        </div>
+        <div id="monthGrid" class="day-grid" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <h3>أرشيف التقارير الشهرية</h3>
+        <div id="reportArchive"></div>
+      </div>
+    </section>
+
+    <section id="panel-notes" class="panel">
+      <div class="card">
+        <h3>ملاحظة اليوم</h3>
+        <textarea id="noteInput" placeholder="اكتب ملاحظات التمرين أو النوم أو الطاقة..."></textarea>
+        <div style="margin-top:10px;">
+          <button type="button" class="primary" data-action="save-note">حفظ الملاحظة</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="backupModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>النسخ الاحتياطي ورابط اللقطة</strong>
+        <button type="button" data-close="backupModal">إغلاق</button>
+      </div>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        انسخ JSON لنقله إلى جوال آخر أو استورده هنا. رابط اللقطة يحفظ نسخة من بياناتك الحالية في الهاش.
+      </p>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <button type="button" class="primary" data-action="export-json">تصدير JSON</button>
+        <button type="button" data-action="import-json">استيراد JSON</button>
+        <button type="button" data-action="copy-hash-link">نسخ رابط لقطة</button>
+      </div>
+      <textarea id="backupJson"></textarea>
+    </div>
+  </div>
+
+  <div class="overlay" id="reportModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>تقرير نهاية الشهر (HTML مستقل)</strong>
+        <button type="button" data-close="reportModal">إغلاق</button>
+      </div>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <button type="button" class="primary" data-action="download-report">تنزيل ملف HTML</button>
+        <button type="button" data-action="copy-summary">نسخ ملخص نصي</button>
+      </div>
+      <iframe id="reportFrame" class="report-frame" sandbox="allow-same-origin"></iframe>
+    </div>
+  </div>
+
+  <div class="overlay" id="lightboxModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="lightboxTitle">صورة الجهاز</strong>
+        <button type="button" data-close="lightboxModal">إغلاق</button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" alt="" />
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
