@@ -61,6 +61,7 @@ body {
 .brand-title { font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
 .brand-sub { font-size: 0.85rem; color: var(--muted); }
 .header-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
 
 button, input, textarea {
   font: inherit;
@@ -70,7 +71,14 @@ button, input, textarea {
   border-radius: 11px;
   padding: 8px 12px;
 }
-button { cursor: pointer; font-weight: 700; }
+button {
+  cursor: pointer;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .btn-dark { background: var(--card-2); }
 .btn-teal { background: var(--teal); color: var(--teal-ink); border-color: var(--teal); }
 .btn-gold { background: var(--gold); color: #1b1304; border-color: var(--gold); }
@@ -118,7 +126,7 @@ button { cursor: pointer; font-weight: 700; }
 .full-sm { width: 100%; }
 
 .card-title { margin: 0 0 10px; font-size: 1.05rem; }
-.card-head-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.card-head-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
 
 .status-pill-row {
   display: flex;
@@ -177,8 +185,8 @@ button { cursor: pointer; font-weight: 700; }
 }
 .exercise-meta { display: flex; gap: 10px; align-items: center; flex: 1; }
 .exercise-thumb {
-  width: 78px;
-  height: 58px;
+  width: 86px;
+  height: 64px;
   object-fit: cover;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -211,6 +219,9 @@ button { cursor: pointer; font-weight: 700; }
   overflow-x: auto;
   padding-bottom: 6px;
   margin-bottom: 10px;
+  position: relative;
+  z-index: 2;
+  -webkit-overflow-scrolling: touch;
 }
 .day-pill {
   border-radius: 999px;
@@ -243,7 +254,7 @@ button { cursor: pointer; font-weight: 700; }
 .month-arrows { display: flex; gap: 6px; }
 .legend { font-size: 0.82rem; color: var(--muted); margin: 10px 0; }
 
-.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; position: relative; z-index: 2; }
 .cal-day {
   background: var(--card-2);
   border: 1px solid var(--border);
@@ -264,11 +275,12 @@ button { cursor: pointer; font-weight: 700; }
 .stat-label { font-size: 0.85rem; color: var(--muted); }
 .stat-val { font-size: 1.35rem; font-weight: 800; color: #38bdf8; margin-top: 4px; }
 
-.archive-item {
+.archive-item, .saved-day-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
   background: var(--card-2);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -334,19 +346,3 @@ textarea { width: 100%; resize: vertical; }
   z-index: 80;
 }
 .toast.show { display: block; }
-
-.day-pill, .cal-day, .tab-btn, .chip, button {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.week-days-bar {
-  position: relative;
-  z-index: 2;
-  -webkit-overflow-scrolling: touch;
-}
-.calendar-grid {
-  position: relative;
-  z-index: 2;
-}

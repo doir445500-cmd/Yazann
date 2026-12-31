@@ -1,41 +1,69 @@
 const STORAGE_KEY = "yazeen_fitness_v2";
 const memoryStore = { raw: null };
 
-const WEEK_SPLITS = [
-  { key: "sat", dow: 6, label: "السبت", title: "اليوم 1 — صدر وترايسبس", exercises: [
-    { id: "chest-press", name: "Chest Press Machine .1", machine: "Chest Press / Cable Machine", sets: "12 x 2", img: makeImg("Chest Press", "#1d4ed8") },
-    { id: "lat-pulldown", name: "Lat Pulldown .2", machine: "Lat Pulldown / Row Machine", sets: "12 x 2", img: makeImg("Lat Pulldown", "#0f766e") },
-    { id: "lateral-raise", name: "Lateral Raise .3", machine: "Shoulder Press / Pec Deck", sets: "15 x 2", img: makeImg("Lateral Raise", "#7c3aed") },
-    { id: "leg-curl", name: "Seated Leg Curl .4", machine: "Leg Press / Leg Curl Machine", sets: "12 x 2", img: makeImg("Leg Curl", "#b45309") }
-  ]},
-  { key: "sun", dow: 0, label: "الأحد", title: "اليوم 2 — ظهر وبايسبس", exercises: [
-    { id: "cable-row", name: "Seated Cable Row .1", machine: "Row Machine", sets: "12 x 3", img: makeImg("Cable Row", "#0369a1") },
-    { id: "bicep-curl", name: "EZ Curl .2", machine: "Cable / Dumbbell", sets: "12 x 3", img: makeImg("Bicep Curl", "#047857") }
-  ]},
-  { key: "mon", dow: 1, label: "الاثنين", title: "اليوم 3 — أرجل وأكتاف", exercises: [
-    { id: "leg-press", name: "Leg Press .1", machine: "Leg Press Machine", sets: "12 x 3", img: makeImg("Leg Press", "#b45309") },
-    { id: "shoulder-press", name: "Shoulder Press .2", machine: "Shoulder Press", sets: "10 x 3", img: makeImg("Shoulder", "#6d28d9") }
-  ]},
-  { key: "tue", dow: 2, label: "الثلاثاء", title: "اليوم 4 — كارديو وبطن", exercises: [
-    { id: "bike", name: "Stationary Bike .1", machine: "Stationary Bike", sets: "min easy 10", img: makeImg("Bike", "#0f766e") },
-    { id: "crunch", name: "Cable Crunch .2", machine: "Cable Machine", sets: "15 x 3", img: makeImg("Crunch", "#1d4ed8") }
-  ]},
-  { key: "wed", dow: 3, label: "الأربعاء", title: "اليوم 5 — جسم علوي وأرجل وبطن", exercises: [
-    { id: "incline-press", name: "Incline Chest Press .1", machine: "Chest Press / Cable Machine", sets: "10 x 3", img: makeImg("Incline", "#1d4ed8") },
-    { id: "bike-wed", name: "Stationary Bike .2", machine: "Stationary Bike", sets: "min easy 10", img: makeImg("Bike", "#0f766e") }
-  ]},
-  { key: "thu", dow: 4, label: "الخميس", title: "اليوم 6 — متابعة وتحمل", exercises: [
-    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeImg("Walk", "#0369a1") }
-  ]},
-  { key: "fri", dow: 5, label: "الجمعة", title: "اليوم 7 — استشفاء وساونا", exercises: [
-    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeImg("Recovery", "#334155") }
-  ]}
-];
-
-function makeImg(label, color) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" rx="18" fill="${color}" fill-opacity="0.28"/><rect x="14" y="14" width="292" height="172" rx="14" fill="#0b1524" stroke="${color}" stroke-width="3"/><text x="160" y="95" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="24" font-weight="700">${label}</text><text x="160" y="132" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="15">اضغط للصورة الكاملة</text></svg>`;
+function makeGymArtwork(title, subtitle, accent, iconPath) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#0b172a"/>
+        <stop offset="100%" stop-color="#132642"/>
+      </linearGradient>
+    </defs>
+    <rect width="420" height="260" rx="22" fill="url(#bg)"/>
+    <rect x="10" y="10" width="400" height="240" rx="18" fill="none" stroke="${accent}" stroke-width="3" stroke-opacity="0.7"/>
+    <circle cx="345" cy="68" r="44" fill="${accent}" fill-opacity="0.16"/>
+    <g transform="translate(36,42)" fill="none" stroke="${accent}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      ${iconPath}
+    </g>
+    <text x="36" y="168" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="25" font-weight="800">${title}</text>
+    <text x="36" y="200" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="15">${subtitle}</text>
+    <rect x="36" y="216" width="128" height="24" rx="12" fill="${accent}" fill-opacity="0.22"/>
+    <text x="100" y="233" text-anchor="middle" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="700">معاينة الجهاز</text>
+  </svg>`;
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }
+
+const ICONS = {
+  press: '<rect x="12" y="26" width="76" height="14" rx="6"/><path d="M24 40v36M76 40v36M14 76h72"/><circle cx="50" cy="18" r="10"/>',
+  pull: '<path d="M12 18h76M50 18v44M28 62h44M36 62l-8 24M64 62l8 24"/>',
+  raise: '<circle cx="50" cy="20" r="10"/><path d="M50 32v34M12 46h76"/><circle cx="12" cy="46" r="8" fill="#38bdf8"/><circle cx="88" cy="46" r="8" fill="#38bdf8"/>',
+  leg: '<rect x="18" y="20" width="44" height="16" rx="5"/><path d="M40 36l28 32-18 18"/><circle cx="68" cy="68" r="7"/>',
+  row: '<rect x="14" y="54" width="52" height="16" rx="5"/><path d="M66 62h24M24 54V28h26"/>',
+  curl: '<path d="M26 78c0-26 12-44 24-44s24 18 24 44"/><rect x="14" y="72" width="72" height="10" rx="5"/>',
+  bike: '<circle cx="28" cy="68" r="18"/><circle cx="76" cy="68" r="18"/><path d="M28 68l22-32h24l2 32M44 36h14"/>',
+  walk: '<circle cx="52" cy="18" r="9"/><path d="M52 28l-10 26-18 24M52 44l20 14 8 24M14 84h76"/>'
+};
+
+const WEEK_SPLITS = [
+  { key: "sat", dow: 6, label: "السبت", title: "اليوم 1 — صدر وترايسبس", exercises: [
+    { id: "chest-press", name: "Chest Press Machine .1", machine: "Chest Press / Cable Machine", sets: "12 x 2", img: makeGymArtwork("Chest Press", "جهاز ضغط الصدر", "#38bdf8", ICONS.press) },
+    { id: "lat-pulldown", name: "Lat Pulldown .2", machine: "Lat Pulldown / Row Machine", sets: "12 x 2", img: makeGymArtwork("Lat Pulldown", "سحب علوي للظهر", "#18b6b0", ICONS.pull) },
+    { id: "lateral-raise", name: "Lateral Raise .3", machine: "Shoulder Press / Pec Deck", sets: "15 x 2", img: makeGymArtwork("Lateral Raise", "رفرفة جانبية للأكتاف", "#a78bfa", ICONS.raise) },
+    { id: "leg-curl", name: "Seated Leg Curl .4", machine: "Leg Press / Leg Curl Machine", sets: "12 x 2", img: makeGymArtwork("Leg Curl", "أرجل خلفية جالس", "#fbbf24", ICONS.leg) }
+  ]},
+  { key: "sun", dow: 0, label: "الأحد", title: "اليوم 2 — ظهر وبايسبس", exercises: [
+    { id: "cable-row", name: "Seated Cable Row .1", machine: "Row Machine", sets: "12 x 3", img: makeGymArtwork("Cable Row", "تجديف أرضي للظهر", "#38bdf8", ICONS.row) },
+    { id: "bicep-curl", name: "EZ Curl .2", machine: "Cable / Dumbbell", sets: "12 x 3", img: makeGymArtwork("EZ Curl", "تمرين بايسبس", "#34d399", ICONS.curl) }
+  ]},
+  { key: "mon", dow: 1, label: "الاثنين", title: "اليوم 3 — أرجل وأكتاف", exercises: [
+    { id: "leg-press", name: "Leg Press .1", machine: "Leg Press Machine", sets: "12 x 3", img: makeGymArtwork("Leg Press", "دفش الأرجل", "#fbbf24", ICONS.leg) },
+    { id: "shoulder-press", name: "Shoulder Press .2", machine: "Shoulder Press", sets: "10 x 3", img: makeGymArtwork("Shoulder Press", "ضغط أكتاف", "#a78bfa", ICONS.press) }
+  ]},
+  { key: "tue", dow: 2, label: "الثلاثاء", title: "اليوم 4 — كارديو وبطن", exercises: [
+    { id: "bike", name: "Stationary Bike .1", machine: "Stationary Bike", sets: "min easy 10", img: makeGymArtwork("Stationary Bike", "دراجة ثابتة", "#18b6b0", ICONS.bike) },
+    { id: "crunch", name: "Cable Crunch .2", machine: "Cable Machine", sets: "15 x 3", img: makeGymArtwork("Cable Crunch", "بطن بالكيبل", "#38bdf8", ICONS.pull) }
+  ]},
+  { key: "wed", dow: 3, label: "الأربعاء", title: "اليوم 5 — جسم علوي وأرجل وبطن", exercises: [
+    { id: "incline-press", name: "Incline Chest Press .1", machine: "Chest Press / Cable Machine", sets: "10 x 3", img: makeGymArtwork("Incline Press", "صدر علوي مائل", "#38bdf8", ICONS.press) },
+    { id: "bike-wed", name: "Stationary Bike .2", machine: "Stationary Bike", sets: "min easy 10", img: makeGymArtwork("Stationary Bike", "كارديو خفيف", "#18b6b0", ICONS.bike) }
+  ]},
+  { key: "thu", dow: 4, label: "الخميس", title: "اليوم 6 — متابعة وتحمل", exercises: [
+    { id: "treadmill", name: "Incline Walk .1", machine: "Treadmill", sets: "25 min", img: makeGymArtwork("Incline Walk", "مشي مائل على السير", "#38bdf8", ICONS.walk) }
+  ]},
+  { key: "fri", dow: 5, label: "الجمعة", title: "اليوم 7 — استشفاء وساونا", exercises: [
+    { id: "mobility", name: "Mobility & Sauna .1", machine: "Recovery", sets: "20 min", img: makeGymArtwork("Sauna & Recovery", "استشفاء وساونا", "#94a3b8", ICONS.walk) }
+  ]}
+];
 
 function isoDate(d) {
   const y = d.getFullYear();
@@ -54,6 +82,7 @@ function defaultState() {
       "النوم 7-8 ساعات قدر الإمكان"
     ],
     days: {},
+    savedDaySnapshots: {},
     customSplitExercises: {},
     deletedSplitIds: {}
   };
@@ -87,6 +116,7 @@ function saveState(next) {
 let state = loadState();
 state.deletedSplitIds = state.deletedSplitIds || {};
 state.customSplitExercises = state.customSplitExercises || {};
+state.savedDaySnapshots = state.savedDaySnapshots || {};
 
 let currentDate = isoDate(new Date());
 let currentTab = "today";
@@ -138,7 +168,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2200);
 }
 
 function applyTheme() {
@@ -160,6 +190,24 @@ function escapeAttr(v) {
 
 function escapeHtmlText(str) {
   return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderMacrosOnly(dayObj) {
+  const { protein, carbs } = calcMacros(dayObj);
+  const pGoal = Math.max(1, Number(state.proteinGoal || 150));
+  const cGoal = Math.max(1, Number(state.carbsGoal || 200));
+  const pPct = Math.round((protein / pGoal) * 100);
+  const cPct = Math.round((carbs / cGoal) * 100);
+
+  document.getElementById("proteinSummaryText").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
+  document.getElementById("carbsSummaryText").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
+  document.getElementById("proteinBar").style.width = Math.min(100, pPct) + "%";
+  document.getElementById("carbsBar").style.width = Math.min(100, cPct) + "%";
+
+  document.getElementById("nutProteinLabel").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
+  document.getElementById("nutCarbsLabel").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
+  document.getElementById("nutProteinBar").style.width = Math.min(100, pPct) + "%";
+  document.getElementById("nutCarbsBar").style.width = Math.min(100, cPct) + "%";
 }
 
 function renderExerciseCards(containerId, splitObj, dayObj) {
@@ -224,6 +272,82 @@ function renderWeekBar() {
   renderExerciseCards("workoutExercisesList", activeSplit, ensureDay(currentDate));
 }
 
+function renderSavedDaysModal() {
+  const list = document.getElementById("savedDaysList");
+  const snaps = Object.values(state.savedDaySnapshots || {}).sort((a, b) => (b.savedAt || b.date).localeCompare(a.savedAt || a.date));
+  if (!snaps.length) {
+    list.innerHTML = `<div class="exercise-sub">لا توجد أيام محفوظة بعد. اضغطي «💾 حفظ اليوم وتصفير البداية».</div>`;
+    return;
+  }
+  list.innerHTML = snaps.map(s => `
+    <div class="saved-day-item">
+      <div>
+        <strong>${escapeHtmlText(s.date)}</strong>
+        <div class="exercise-sub">تمرين: ${s.trained ? "نعم" : "لا"} • كرياتين: ${s.creatine ? "نعم" : "لا"} • بروتين ${s.protein || 0}g • كارب ${s.carbs || 0}g</div>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-teal small-btn" data-restore-snap="${escapeAttr(s.date)}">استرجاع</button>
+        <button type="button" class="btn-delete small-btn" data-del-snap="${escapeAttr(s.date)}">حذف</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function saveAndResetDay() {
+  const d = ensureDay(currentDate);
+  const macros = calcMacros(d);
+  state.savedDaySnapshots[currentDate] = {
+    date: currentDate,
+    savedAt: new Date().toISOString(),
+    trained: !!d.trained,
+    creatine: !!d.creatine,
+    protein: macros.protein,
+    carbs: macros.carbs,
+    meals: JSON.parse(JSON.stringify(d.meals || {})),
+    note: d.note || "",
+    logs: JSON.parse(JSON.stringify(d.logs || {}))
+  };
+
+  d.trained = false;
+  d.creatine = false;
+  d.note = "";
+  d.meals = {
+    breakfast: { food: "", protein: 0, carbs: 0 },
+    lunch: { food: "", protein: 0, carbs: 0 },
+    dinner: { food: "", protein: 0, carbs: 0 },
+    snack: { food: "", protein: 0, carbs: 0 }
+  };
+  d.logs = {};
+
+  saveState(state);
+  renderAll();
+  toast("تم حفظ اليوم وتصفير الخانات");
+}
+
+function restoreSnapshot(dateKey) {
+  const snap = state.savedDaySnapshots[dateKey];
+  if (!snap) return;
+  currentDate = snap.date || dateKey;
+  viewMonth = currentDate.slice(0, 7);
+  state.days[currentDate] = {
+    trained: !!snap.trained,
+    creatine: !!snap.creatine,
+    note: snap.note || "",
+    meals: JSON.parse(JSON.stringify(snap.meals || {
+      breakfast: { food: "", protein: 0, carbs: 0 },
+      lunch: { food: "", protein: 0, carbs: 0 },
+      dinner: { food: "", protein: 0, carbs: 0 },
+      snack: { food: "", protein: 0, carbs: 0 }
+    })),
+    logs: JSON.parse(JSON.stringify(snap.logs || {}))
+  };
+  saveState(state);
+  closeModal("savedDaysModal");
+  renderAll();
+  setTab("today");
+  toast(`تم استرجاع بيانات ${currentDate}`);
+}
+
 function renderAll() {
   applyTheme();
   const dayObj = ensureDay(currentDate);
@@ -239,23 +363,9 @@ function renderAll() {
   creatBtn.textContent = dayObj.creatine ? "نعم" : "لا";
   creatBtn.classList.toggle("on", !!dayObj.creatine);
 
-  const { protein, carbs } = calcMacros(dayObj);
-  const pGoal = Math.max(1, Number(state.proteinGoal || 150));
-  const cGoal = Math.max(1, Number(state.carbsGoal || 200));
-  const pPct = Math.round((protein / pGoal) * 100);
-  const cPct = Math.round((carbs / cGoal) * 100);
-
-  document.getElementById("proteinSummaryText").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
-  document.getElementById("carbsSummaryText").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
-  document.getElementById("proteinBar").style.width = Math.min(100, pPct) + "%";
-  document.getElementById("carbsBar").style.width = Math.min(100, cPct) + "%";
-
-  document.getElementById("proteinGoalInput").value = pGoal;
-  document.getElementById("carbsGoalInput").value = cGoal;
-  document.getElementById("nutProteinLabel").textContent = `${protein} / ${pGoal}g (${pPct}%)`;
-  document.getElementById("nutCarbsLabel").textContent = `${carbs} / ${cGoal}g (${cPct}%)`;
-  document.getElementById("nutProteinBar").style.width = Math.min(100, pPct) + "%";
-  document.getElementById("nutCarbsBar").style.width = Math.min(100, cPct) + "%";
+  document.getElementById("proteinGoalInput").value = Math.max(1, Number(state.proteinGoal || 150));
+  document.getElementById("carbsGoalInput").value = Math.max(1, Number(state.carbsGoal || 200));
+  renderMacrosOnly(dayObj);
 
   ["breakfast", "lunch", "dinner", "snack"].forEach(meal => {
     const mObj = dayObj.meals[meal] || { food: "", protein: 0, carbs: 0 };
@@ -354,6 +464,18 @@ function buildReportHTML(ym) {
 function openModal(id) { document.getElementById(id).classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
+document.addEventListener("input", (e) => {
+  const d = ensureDay(currentDate);
+  if (e.target.dataset.meal) {
+    const meal = e.target.dataset.meal;
+    const field = e.target.dataset.field;
+    d.meals[meal] = d.meals[meal] || { food: "", protein: 0, carbs: 0 };
+    d.meals[meal][field] = field === "food" ? e.target.value : Math.max(0, Number(e.target.value || 0));
+    saveState(state);
+    renderMacrosOnly(d);
+  }
+});
+
 document.addEventListener("click", (e) => {
   const tabBtn = e.target.closest(".tab-btn");
   if (tabBtn) { setTab(tabBtn.dataset.tab); return; }
@@ -363,6 +485,18 @@ document.addEventListener("click", (e) => {
 
   const modalBg = e.target.classList && e.target.classList.contains("modal") ? e.target : null;
   if (modalBg) { modalBg.classList.remove("open"); return; }
+
+  const restoreBtn = e.target.closest("[data-restore-snap]");
+  if (restoreBtn) { restoreSnapshot(restoreBtn.dataset.restoreSnap); return; }
+
+  const delSnapBtn = e.target.closest("[data-del-snap]");
+  if (delSnapBtn) {
+    delete state.savedDaySnapshots[delSnapBtn.dataset.delSnap];
+    saveState(state);
+    renderSavedDaysModal();
+    toast("تم حذف اللقطة");
+    return;
+  }
 
   const thumb = e.target.closest(".exercise-thumb");
   if (thumb) {
@@ -448,6 +582,23 @@ document.addEventListener("click", (e) => {
   const d = ensureDay(currentDate);
   if (id === "trainedToggle") { d.trained = !d.trained; saveState(state); renderAll(); }
   else if (id === "creatineToggle") { d.creatine = !d.creatine; saveState(state); renderAll(); }
+  else if (id === "saveAndResetDayBtn") { saveAndResetDay(); }
+  else if (id === "openSavedDaysBtn") { renderSavedDaysModal(); openModal("savedDaysModal"); }
+  else if (id === "saveNutritionBtn") {
+    ["breakfast", "lunch", "dinner", "snack"].forEach(meal => {
+      const foodEl = document.querySelector(`[data-meal="${meal}"][data-field="food"]`);
+      const pEl = document.querySelector(`[data-meal="${meal}"][data-field="protein"]`);
+      const cEl = document.querySelector(`[data-meal="${meal}"][data-field="carbs"]`);
+      d.meals[meal] = {
+        food: foodEl ? foodEl.value : "",
+        protein: Math.max(0, Number(pEl ? pEl.value : 0)),
+        carbs: Math.max(0, Number(cEl ? cEl.value : 0))
+      };
+    });
+    saveState(state);
+    renderAll();
+    toast("تم حفظ وتحديث البارا");
+  }
   else if (id === "logDayWorkoutBtn") { d.trained = true; saveState(state); renderAll(); toast("تم تسجيل التمرين لليوم"); }
   else if (id === "goNutritionBtn") { setTab("nutrition"); }
   else if (id === "addExerciseBtn" || id === "todayAddExBtn") {
@@ -461,7 +612,7 @@ document.addEventListener("click", (e) => {
       name,
       machine: "جهاز مخصص",
       sets,
-      img: makeImg(name.slice(0, 12), "#0284c7")
+      img: makeGymArtwork(name.slice(0, 14), "تمرين مضاف", "#38bdf8", ICONS.press)
     });
     saveState(state);
     renderAll();
@@ -547,7 +698,7 @@ document.addEventListener("change", (e) => {
     const meal = e.target.dataset.meal;
     const field = e.target.dataset.field;
     d.meals[meal] = d.meals[meal] || { food: "", protein: 0, carbs: 0 };
-    d.meals[meal][field] = field === "food" ? e.target.value : Number(e.target.value || 0);
+    d.meals[meal][field] = field === "food" ? e.target.value : Math.max(0, Number(e.target.value || 0));
     saveState(state);
     renderAll();
   } else if (e.target.dataset.exLog) {

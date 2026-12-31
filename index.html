@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>متابعة يزن الرياضية — تقرير وتخطيط</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261231b" />
 </head>
 <body>
   <div class="app">
@@ -59,6 +59,10 @@
         <div class="status-pill-row">
           <span>⚡ الكرياتين (5g)</span>
           <button type="button" class="status-toggle" id="creatineToggle">لا</button>
+        </div>
+        <div class="mt-10 actions-row">
+          <button type="button" class="btn btn-teal" id="saveAndResetDayBtn">💾 حفظ اليوم وتصفير البداية</button>
+          <button type="button" class="btn btn-dark" id="openSavedDaysBtn">📂 الأيام المحفوظة</button>
         </div>
       </section>
 
@@ -117,7 +121,10 @@
     <!-- TAB 3: NUTRITION -->
     <main id="tab-nutrition" class="tab-panel">
       <section class="card">
-        <h2 class="card-title">أهداف اليوم (بروتين وكارب)</h2>
+        <div class="card-head-flex">
+          <h2 class="card-title">أهداف اليوم (بروتين وكارب)</h2>
+          <button type="button" class="btn btn-teal small-btn" id="saveNutritionBtn">حفظ / تحديث الوجبات</button>
+        </div>
         <div class="form-grid-2">
           <label class="field">
             <span>هدف البروتين (g)</span>
@@ -148,8 +155,8 @@
         <h2 class="card-title">الفطور</h2>
         <div class="meal-grid">
           <label class="field full"><span>ماذا أكلت؟</span><input type="text" data-meal="breakfast" data-field="food" placeholder="مثال: شوفان وبيض" /></label>
-          <label class="field"><span>بروتين (g)</span><input type="number" data-meal="breakfast" data-field="protein" min="0" value="0" /></label>
-          <label class="field"><span>كارب (g)</span><input type="number" data-meal="breakfast" data-field="carbs" min="0" value="0" /></label>
+          <label class="field"><span>بروتين (g)</span><input type="number" inputmode="numeric" data-meal="breakfast" data-field="protein" min="0" value="0" /></label>
+          <label class="field"><span>كارب (g)</span><input type="number" inputmode="numeric" data-meal="breakfast" data-field="carbs" min="0" value="0" /></label>
         </div>
       </section>
 
@@ -157,8 +164,8 @@
         <h2 class="card-title">الغداء</h2>
         <div class="meal-grid">
           <label class="field full"><span>ماذا أكلت؟</span><input type="text" data-meal="lunch" data-field="food" placeholder="مثال: صدر دجاج وأرز" /></label>
-          <label class="field"><span>بروتين (g)</span><input type="number" data-meal="lunch" data-field="protein" min="0" value="0" /></label>
-          <label class="field"><span>كارب (g)</span><input type="number" data-meal="lunch" data-field="carbs" min="0" value="0" /></label>
+          <label class="field"><span>بروتين (g)</span><input type="number" inputmode="numeric" data-meal="lunch" data-field="protein" min="0" value="0" /></label>
+          <label class="field"><span>كارب (g)</span><input type="number" inputmode="numeric" data-meal="lunch" data-field="carbs" min="0" value="0" /></label>
         </div>
       </section>
 
@@ -166,8 +173,8 @@
         <h2 class="card-title">العشاء</h2>
         <div class="meal-grid">
           <label class="field full"><span>ماذا أكلت؟</span><input type="text" data-meal="dinner" data-field="food" placeholder="مثال: تونة أو لحم" /></label>
-          <label class="field"><span>بروتين (g)</span><input type="number" data-meal="dinner" data-field="protein" min="0" value="0" /></label>
-          <label class="field"><span>كارب (g)</span><input type="number" data-meal="dinner" data-field="carbs" min="0" value="0" /></label>
+          <label class="field"><span>بروتين (g)</span><input type="number" inputmode="numeric" data-meal="dinner" data-field="protein" min="0" value="0" /></label>
+          <label class="field"><span>كارب (g)</span><input type="number" inputmode="numeric" data-meal="dinner" data-field="carbs" min="0" value="0" /></label>
         </div>
       </section>
 
@@ -175,8 +182,8 @@
         <h2 class="card-title">سناك / مكملات</h2>
         <div class="meal-grid">
           <label class="field full"><span>ماذا أكلت؟</span><input type="text" data-meal="snack" data-field="food" placeholder="مثال: سكوب بروتين، موز" /></label>
-          <label class="field"><span>بروتين (g)</span><input type="number" data-meal="snack" data-field="protein" min="0" value="0" /></label>
-          <label class="field"><span>كارب (g)</span><input type="number" data-meal="snack" data-field="carbs" min="0" value="0" /></label>
+          <label class="field"><span>بروتين (g)</span><input type="number" inputmode="numeric" data-meal="snack" data-field="protein" min="0" value="0" /></label>
+          <label class="field"><span>كارب (g)</span><input type="number" inputmode="numeric" data-meal="snack" data-field="carbs" min="0" value="0" /></label>
         </div>
       </section>
     </main>
@@ -253,6 +260,17 @@
     </div>
   </div>
 
+  <!-- Saved Days Modal -->
+  <div class="modal" id="savedDaysModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>الأيام المحفوظة واسترجاعها</strong>
+        <button type="button" class="btn btn-dark" data-close="savedDaysModal">إغلاق</button>
+      </div>
+      <div id="savedDaysList"></div>
+    </div>
+  </div>
+
   <!-- Backup Modal -->
   <div class="modal" id="backupModal" aria-hidden="true">
     <div class="modal-card">
@@ -285,6 +303,6 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261231b"></script>
 </body>
 </html>
