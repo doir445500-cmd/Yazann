@@ -54,7 +54,8 @@ function defaultState() {
       "النوم 7-8 ساعات قدر الإمكان"
     ],
     days: {},
-    customSplitExercises: {}
+    customSplitExercises: {},
+    deletedSplitIds: {}
   };
 }
 
@@ -84,6 +85,9 @@ function saveState(next) {
 }
 
 let state = loadState();
+state.deletedSplitIds = state.deletedSplitIds || {};
+state.customSplitExercises = state.customSplitExercises || {};
+
 let currentDate = isoDate(new Date());
 let currentTab = "today";
 let selectedSplitKey = "sat";
@@ -114,8 +118,9 @@ function getSplitByDate(dateStr) {
 
 function getSplitExercises(splitKey) {
   const base = (WEEK_SPLITS.find(s => s.key === splitKey) || WEEK_SPLITS[0]).exercises;
+  const deleted = new Set(state.deletedSplitIds[splitKey] || []);
   const extra = state.customSplitExercises[splitKey] || [];
-  return [...base, ...extra];
+  return [...base.filter(x => !deleted.has(x.id)), ...extra.filter(x => !deleted.has(x.id))];
 }
 
 function calcMacros(dayObj) {
@@ -132,7 +137,8 @@ function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2000);
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2000);
 }
 
 function applyTheme() {
@@ -148,10 +154,22 @@ function setTab(tabName) {
   document.getElementById("sectionBadge").textContent = "القسم: " + (labels[tabName] || "اليوم");
 }
 
+function escapeAttr(v) {
+  return String(v || "").replace(/"/g, "&quot;");
+}
+
+function escapeHtmlText(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function renderExerciseCards(containerId, splitObj, dayObj) {
   const box = document.getElementById(containerId);
   const items = getSplitExercises(splitObj.key);
   box.innerHTML = "";
+  if (!items.length) {
+    box.innerHTML = `<div class="exercise-sub">لا توجد تمارين في هذا اليوم. اضغطي «+ إضافة تمرين».</div>`;
+    return;
+  }
   items.forEach(ex => {
     const log = dayObj.logs[ex.id] || { weight: "", reps: "", note: "" };
     const card = document.createElement("div");
@@ -159,13 +177,13 @@ function renderExerciseCards(containerId, splitObj, dayObj) {
     card.innerHTML = `
       <div class="exercise-top">
         <div class="exercise-meta">
-          <img src="${ex.img}" alt="${ex.name}" class="exercise-thumb" data-img-title="${ex.name}" />
+          <img src="${ex.img}" alt="${escapeAttr(ex.name)}" class="exercise-thumb" data-img-title="${escapeAttr(ex.name)}" />
           <div>
-            <div class="exercise-title">${ex.name}</div>
-            <div class="exercise-sub">${ex.machine} (اضغط للصورة الكاملة)</div>
+            <div class="exercise-title">${escapeHtmlText(ex.name)}</div>
+            <div class="exercise-sub">${escapeHtmlText(ex.machine)} (اضغط للصورة الكاملة)</div>
           </div>
         </div>
-        <button type="button" class="btn-delete" data-del-ex="${ex.id}" data-split="${splitObj.key}">حذف</button>
+        <button type="button" class="btn-delete" data-del-ex="${escapeAttr(ex.id)}" data-split="${escapeAttr(splitObj.key)}">حذف</button>
       </div>
       <div class="exercise-inputs">
         <label class="mini-field">
@@ -174,15 +192,15 @@ function renderExerciseCards(containerId, splitObj, dayObj) {
         </label>
         <label class="mini-field">
           <span>الوزن (kg)</span>
-          <input type="text" data-ex-log="${ex.id}" data-field="weight" value="${escapeAttr(log.weight)}" placeholder="" />
+          <input type="text" data-ex-log="${escapeAttr(ex.id)}" data-field="weight" value="${escapeAttr(log.weight)}" placeholder="" />
         </label>
         <label class="mini-field">
           <span>التكرارات</span>
-          <input type="text" data-ex-log="${ex.id}" data-field="reps" value="${escapeAttr(log.reps)}" placeholder="" />
+          <input type="text" data-ex-log="${escapeAttr(ex.id)}" data-field="reps" value="${escapeAttr(log.reps)}" placeholder="" />
         </label>
         <label class="mini-field span-2">
           <span>ملاحظة</span>
-          <input type="text" data-ex-log="${ex.id}" data-field="note" value="${escapeAttr(log.note)}" placeholder="" />
+          <input type="text" data-ex-log="${escapeAttr(ex.id)}" data-field="note" value="${escapeAttr(log.note)}" placeholder="" />
         </label>
       </div>
     `;
@@ -190,8 +208,20 @@ function renderExerciseCards(containerId, splitObj, dayObj) {
   });
 }
 
-function escapeAttr(v) {
-  return String(v || "").replace(/"/g, "&quot;");
+function renderWeekBar() {
+  const weekBar = document.getElementById("weekDaysBar");
+  weekBar.innerHTML = "";
+  WEEK_SPLITS.forEach(sp => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "day-pill" + (sp.key === selectedSplitKey ? " active" : "");
+    b.textContent = sp.label;
+    b.dataset.splitPick = sp.key;
+    weekBar.appendChild(b);
+  });
+  const activeSplit = WEEK_SPLITS.find(s => s.key === selectedSplitKey) || WEEK_SPLITS[0];
+  document.getElementById("splitTitle").textContent = activeSplit.title;
+  renderExerciseCards("workoutExercisesList", activeSplit, ensureDay(currentDate));
 }
 
 function renderAll() {
@@ -238,20 +268,7 @@ function renderAll() {
   });
 
   renderExerciseCards("todayExercisesList", splitForDay, dayObj);
-
-  const weekBar = document.getElementById("weekDaysBar");
-  weekBar.innerHTML = "";
-  WEEK_SPLITS.forEach(sp => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "day-pill" + (sp.key === selectedSplitKey ? " active" : "");
-    b.textContent = sp.label;
-    b.dataset.splitPick = sp.key;
-    weekBar.appendChild(b);
-  });
-  const activeSplit = WEEK_SPLITS.find(s => s.key === selectedSplitKey) || WEEK_SPLITS[0];
-  document.getElementById("splitTitle").textContent = activeSplit.title;
-  renderExerciseCards("workoutExercisesList", activeSplit, dayObj);
+  renderWeekBar();
 
   document.getElementById("dayNoteInput").value = dayObj.note || "";
   renderRules();
@@ -269,13 +286,8 @@ function renderRules() {
   });
 }
 
-function escapeHtmlText(str) {
-  return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
 function renderMonthAndStats() {
   const [y, m] = viewMonth.split("-").map(Number);
-  const dt = new Date(y, m - 1, 1);
   const arMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   document.getElementById("monthHeading").textContent = `${arMonths[m - 1] || ""} ${y}`;
 
@@ -349,6 +361,9 @@ document.addEventListener("click", (e) => {
   const closeEl = e.target.closest("[data-close]");
   if (closeEl) { closeModal(closeEl.dataset.close); return; }
 
+  const modalBg = e.target.classList && e.target.classList.contains("modal") ? e.target : null;
+  if (modalBg) { modalBg.classList.remove("open"); return; }
+
   const thumb = e.target.closest(".exercise-thumb");
   if (thumb) {
     document.getElementById("lightboxTitle").textContent = thumb.dataset.imgTitle || "صورة الجهاز";
@@ -362,8 +377,8 @@ document.addEventListener("click", (e) => {
     const base = new Date(currentDate + "T12:00:00");
     if (jumpBtn.dataset.jump === "prev") base.setDate(base.getDate() - 1);
     else if (jumpBtn.dataset.jump === "next") base.setDate(base.getDate() + 1);
-    else currentDate = isoDate(new Date());
-    if (jumpBtn.dataset.jump !== "today") currentDate = isoDate(base);
+    else base = new Date();
+    currentDate = isoDate(base);
     viewMonth = currentDate.slice(0, 7);
     saveState(state);
     renderAll();
@@ -371,12 +386,17 @@ document.addEventListener("click", (e) => {
   }
 
   const splitPick = e.target.closest("[data-splitPick]");
-  if (splitPick) { selectedSplitKey = splitPick.dataset.splitPick; renderAll(); return; }
+  if (splitPick) {
+    selectedSplitKey = splitPick.dataset.splitPick;
+    renderWeekBar();
+    return;
+  }
 
   const calDay = e.target.closest("[data-calDate]");
   if (calDay) {
     currentDate = calDay.dataset.calDate;
     viewMonth = currentDate.slice(0, 7);
+    saveState(state);
     renderAll();
     setTab("today");
     return;
@@ -387,8 +407,7 @@ document.addEventListener("click", (e) => {
     const spKey = delEx.dataset.split;
     const exId = delEx.dataset.delEx;
     state.customSplitExercises[spKey] = (state.customSplitExercises[spKey] || []).filter(x => x.id !== exId);
-    const spObj = WEEK_SPLITS.find(s => s.key === spKey);
-    if (spObj) spObj.exercises = spObj.exercises.filter(x => x.id !== exId);
+    state.deletedSplitIds[spKey] = Array.from(new Set([...(state.deletedSplitIds[spKey] || []), exId]));
     saveState(state);
     renderAll();
     toast("تم حذف التمرين");

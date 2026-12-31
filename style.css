@@ -334,3 +334,19 @@ textarea { width: 100%; resize: vertical; }
   z-index: 80;
 }
 .toast.show { display: block; }
+
+.day-pill, .cal-day, .tab-btn, .chip, button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.week-days-bar {
+  position: relative;
+  z-index: 2;
+  -webkit-overflow-scrolling: touch;
+}
+.calendar-grid {
+  position: relative;
+  z-index: 2;
+}
